@@ -1,0 +1,3083 @@
+<!DOCTYPE html>
+<!-- ============================================================================
+    INVENTAIRE INFORMATIQUE TSSR — Single Page Application (SPA)
+    Technologies : HTML5 · CSS3 · Bootstrap 5.3.0 · JavaScript Vanilla
+    LocalStorage · IndexedDB (images) · API Fetch · SubtleCrypto
+    Auteur : Jean-Claude Lugo (Draguignan, Var)
+    Design : Obsidienne / Or — glassmorphism — accessible WCAG AA — clair & sombre
+============================================================================ -->
+<html lang="fr" dir="ltr">
+<head>
+  <!-- ====================== EN-TÊTE & SEO (objectif Lighthouse 100%) ========= -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0f">
+
+  <!-- Métadonnées de référencement (SEO) -->
+  <meta name="description" content="Application web de gestion et d'inventaire du parc informatique pour Techniciens Supérieurs Systèmes et Réseaux : ordinateurs, imprimantes, équipements réseau, tableau de bord et statistiques.">
+  <meta name="keywords" content="inventaire informatique, parc informatique, TSSR, gestion équipements, ordinateurs, imprimantes, réseau, SPA">
+  <meta name="author" content="Jean-Claude Lugo">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://exemple.fr/inventaire-informatique-tssr">
+
+  <!-- Open Graph (partage sur les réseaux sociaux) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Inventaire informatique TSSR">
+  <meta property="og:description" content="Gérez et inventoriez l'ensemble de votre parc informatique : ordinateurs, imprimantes et équipements réseau.">
+  <meta property="og:locale" content="fr_FR">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Inventaire informatique TSSR">
+  <meta name="twitter:description" content="Gestion complète du parc informatique pour TSSR.">
+
+
+  <!-- Données structurées JSON-LD (aide au SEO sémantique) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Inventaire informatique TSSR",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "description": "Application de gestion et d'inventaire du parc informatique pour Techniciens Supérieurs Systèmes et Réseaux.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+  }
+  </script>
+
+  <!-- Bootstrap 5.3.0 (CSS) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+
+  <!-- Polices Google : Playfair Display (titres), Atkinson Hyperlegible (corps, conçue pour les malvoyants), JetBrains Mono (données) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Favicon autonome (SVG inline) : aucun fichier externe → aucune erreur 404 dans la console.
+       Marque « nœud d'inventaire » obsidienne / or, parfaitement nette à toutes les tailles. -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23e6c558'/><stop offset='1' stop-color='%23c9a227'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='%230a0a0f'/><circle cx='32' cy='32' r='18' fill='none' stroke='url(%23g)' stroke-width='5'/><circle cx='32' cy='32' r='5' fill='url(%23g)'/></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23e6c558'/><stop offset='1' stop-color='%23c9a227'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='%230a0a0f'/><circle cx='32' cy='32' r='18' fill='none' stroke='url(%23g)' stroke-width='5'/><circle cx='32' cy='32' r='5' fill='url(%23g)'/></svg>">
+
+
+  <title>Inventaire informatique TSSR — Gestion du parc informatique</title>
+
+  <style>
+    /* =========================================================================
+       SYSTÈME DE THÈME — Variables CSS (mode sombre par défaut, mode clair en option)
+       Toutes les couleurs respectent un contraste WCAG AA (≥ 4.5:1 pour le texte).
+       ========================================================================= */
+    :root {
+      /* Couleurs communes aux deux thèmes */
+      --gold:        #e6c558;   /* Or clair — accent principal en mode sombre */
+      --gold-deep:   #c9a227;   /* Or profond */
+      --danger:      #ff6b6b;   /* Panne / erreur */
+      --success:     #51cf85;   /* Actif / succès */
+      --info:        #6bb8ff;   /* Réseau / information */
+      --warn:        #ffc14d;   /* Avertissement */
+      --radius:      18px;
+      --radius-sm:   12px;
+      --shadow:      0 12px 40px rgba(0,0,0,.45);
+      --trans:       .25s cubic-bezier(.4,0,.2,1);
+      --font-display:'Playfair Display', Georgia, serif;
+      --font-body:   'Atkinson Hyperlegible', system-ui, sans-serif;
+      --font-mono:   'JetBrains Mono', ui-monospace, monospace;
+
+      /* --- Alias rétro-compatibles (pastilles date/heure & météo) ---
+         Ces variables étaient référencées sans être définies : on les rattache
+         aux variables de thème existantes pour un rendu correct dans les deux thèmes.
+         (La résolution se fait au point d'usage : --surface-2, --text, etc. suivent
+          automatiquement le thème actif appliqué sur <body>.) */
+      --accent-hover:   var(--gold-deep);
+      --bg-card:        var(--surface-2);
+      --border-color:   var(--border-soft);
+      --border-glass:   var(--border-soft);
+      --text-primary:   var(--text);
+      --text-secondary: var(--text-muted);
+      --transition:     var(--trans);
+      --ps-cyan:        #06b6d4;
+      --ps-green:       #51cf85;
+      --ps-blue-deep:   #1c6fc4;
+    }
+
+    /* --- MODE SOMBRE (obsidienne) — appliqué par défaut --- */
+    [data-theme="dark"] {
+      --bg:          #0a0a0f;
+      --bg-grad:     radial-gradient(1200px 600px at 80% -10%, rgba(230,197,88,.10), transparent 60%),
+                     radial-gradient(900px 500px at -10% 110%, rgba(107,184,255,.07), transparent 60%),
+                     #0a0a0f;
+      --surface:     rgba(255,255,255,.045);
+      --surface-2:   rgba(255,255,255,.07);
+      --border:      rgba(230,197,88,.18);
+      --border-soft: rgba(255,255,255,.10);
+      --text:        #f6f3ea;   /* Contraste ~15:1 sur le fond */
+      --text-muted:  #c3bfb2;   /* Contraste ~9:1 — lisible pour malvoyants */
+      --accent:      var(--gold);
+      --accent-on:   #1a150a;   /* Texte foncé posé sur l'or */
+      --glass-blur:  blur(14px);
+    }
+
+    /* --- MODE CLAIR (parchemin) --- */
+    [data-theme="light"] {
+      --bg:          #f3efe6;
+      --bg-grad:     radial-gradient(1200px 600px at 80% -10%, rgba(201,162,39,.14), transparent 60%),
+                     radial-gradient(900px 500px at -10% 110%, rgba(60,120,200,.08), transparent 60%),
+                     #f3efe6;
+      --surface:     rgba(255,255,255,.78);
+      --surface-2:   rgba(255,255,255,.95);
+      --border:      rgba(122,95,18,.30);
+      --border-soft: rgba(0,0,0,.10);
+      --text:        #1c1a14;   /* Contraste très élevé */
+      --text-muted:  #544e3c;   /* Contraste ~7:1 */
+      --gold:        #7a5f12;   /* Or assombri pour rester lisible sur fond clair */
+      --gold-deep:   #5e4909;
+      --danger:      #c92a2a;
+      --success:     #1e7a45;
+      --info:        #1c6fc4;
+      --accent:      #7a5f12;
+      --accent-on:   #fff8e6;
+      --glass-blur:  blur(8px);
+    }
+
+    /* ==========================================================
+      SCROLLBAR PREMIUM
+    ========================================================== */
+
+    ::-webkit-scrollbar {
+        width: 14px;
+        height: 14px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--surface);
+        border-left: 1px solid var(--border);
+        box-shadow: inset 0 0 6px rgba(0,0,0,.15);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(
+            180deg,
+            var(--gold),
+            var(--gold-deep)
+        );
+        border-radius: 999px;
+        border: 2px solid var(--surface);
+
+        box-shadow:
+            0 0 10px rgba(230,197,88,.25),
+            inset 0 1px 2px rgba(255,255,255,.15);
+
+        transition: all .25s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        box-shadow:
+            0 0 18px rgba(230,197,88,.45),
+            inset 0 1px 3px rgba(255,255,255,.25);
+
+        transform: scale(1.02);
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+        background: var(--accent-hover);
+    }
+
+    ::-webkit-scrollbar-corner {
+        background: var(--surface);
+    }
+
+    /* MODE SOMBRE */
+    [data-theme="dark"] ::-webkit-scrollbar-track {
+        background: var(--surface);
+    }
+
+    [data-theme="dark"] ::-webkit-scrollbar-thumb {
+        background: linear-gradient(
+            180deg,
+            var(--gold),
+            var(--gold-deep)
+        );
+    }
+
+    /* MODE CLAIR */
+    [data-theme="light"] ::-webkit-scrollbar-track {
+        background: var(--surface-2);
+    }
+
+    [data-theme="light"] ::-webkit-scrollbar-thumb {
+        background: linear-gradient(
+            180deg,
+            var(--accent),
+            var(--gold-deep)
+        );
+    }
+
+    /* ============================ BASE ============================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-grad) fixed;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 1.075rem;          /* Taille minimale confortable (≈17px) */
+      line-height: 1.65;
+      letter-spacing: .1px;
+      transition: background var(--trans), color var(--trans);
+    }
+    h1,h2,h3,h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; color: var(--text); }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); }
+    h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+    a { color: var(--accent); }
+    .mono { font-family: var(--font-mono); }
+
+    /* Lien d'évitement (accessibilité clavier) */
+    .skip-link {
+      position: absolute; left: -999px; top: 0; z-index: 2000;
+      background: var(--accent); color: var(--accent-on);
+      padding: .7rem 1.2rem; border-radius: 0 0 var(--radius-sm) 0; font-weight: 700;
+    }
+    .skip-link:focus { left: 0; }
+
+    /* Focus visible homogène et bien contrasté */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    /* ====================== EFFET VERRE (glassmorphism) ====================== */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+    }
+
+    /* ============================ NAVIGATION ============================ */
+    .topbar {
+      position: sticky; top: 0; z-index: 1030;
+      background: var(--surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 1.35rem; color: var(--text); text-decoration: none;
+      display: inline-flex; align-items: center; gap: .6rem;
+    }
+    .brand .logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center; font-size: 1.25rem;
+      background: linear-gradient(140deg, var(--gold), var(--gold-deep));
+      color: #1a150a; box-shadow: 0 6px 18px rgba(230,197,88,.35);
+    }
+    .navlink {
+      color: var(--text-muted); text-decoration: none; font-weight: 700;
+      padding: .5rem .9rem; border-radius: 999px; transition: var(--trans);
+      border: 1px solid transparent;
+    }
+    .navlink:hover { color: var(--text); background: var(--surface-2); }
+    .navlink.active { color: var(--accent); border-color: var(--border); background: var(--surface-2); }
+
+    /* Bouton bascule de thème */
+    .theme-toggle, .icon-btn {
+      width: 44px; height: 44px; border-radius: 12px;
+      border: 1px solid var(--border-soft); background: var(--surface-2);
+      color: var(--text); font-size: 1.15rem; cursor: pointer;
+      display: grid; place-items: center; transition: var(--trans);
+    }
+    .theme-toggle:hover, .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ============================ BOUTONS ============================ */
+    .btn-gold {
+      background: linear-gradient(140deg, var(--gold), var(--gold-deep));
+      color: var(--accent-on); font-weight: 700; border: none;
+      border-radius: 12px; padding: .65rem 1.4rem; transition: var(--trans);
+      box-shadow: 0 8px 22px rgba(201,162,39,.30);
+    }
+    .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); color: var(--accent-on); }
+    .btn-ghost {
+      background: var(--surface-2); color: var(--text); font-weight: 700;
+      border: 1px solid var(--border); border-radius: 12px; padding: .6rem 1.2rem; transition: var(--trans);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Boutons de gestion des comptes (admin) — lisibles et parfaitement alignés */
+    .user-actions { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: nowrap; }
+    .btn-mini {
+      font-family: var(--font-body); font-weight: 700; font-size: .92rem; line-height: 1.2;
+      min-width: 6.6rem; text-align: center; padding: .42rem .8rem; border-radius: 10px; cursor: pointer;
+      white-space: nowrap; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      transition: var(--trans);
+    }
+    .btn-mini:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn-mini.danger { color: var(--danger); border-color: rgba(255,107,107,.45); }
+    .btn-mini.danger:hover:not(:disabled) { background: rgba(255,107,107,.14); color: var(--danger); }
+    .btn-mini:disabled { opacity: .45; cursor: not-allowed; }
+
+    /* Fenêtre modale de modification d'un utilisateur */
+    .user-edit-overlay { position: fixed; inset: 0; z-index: 1095; display: none; place-items: center; padding: 1rem; background: rgba(0,0,0,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .user-edit-overlay.show { display: grid; }
+    .user-edit-card { width: 100%; max-width: 460px; }
+
+    /* ============================ CARTES ============================ */
+    .panel { background: var(--surface); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 1.6rem; box-shadow: var(--shadow); }
+    .eyebrow { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .22em;
+              font-size: .72rem; color: var(--accent); margin-bottom: .4rem; }
+
+    /* Cartes statistiques du tableau de bord */
+    .stat-card {
+      background: var(--surface); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-soft); border-radius: var(--radius);
+      padding: 1.3rem 1.4rem; height: 100%; position: relative; overflow: hidden;
+      transition: var(--trans);
+    }
+    .stat-card:hover { transform: translateY(-3px); border-color: var(--border); }
+    .stat-card::before {
+      content: ""; position: absolute; inset: 0 auto 0 0; width: 4px;
+      background: var(--accent); opacity: .85;
+    }
+    .stat-card .stat-icon { font-size: 1.5rem; opacity: .9; }
+    .stat-card .stat-value { font-family: var(--font-display); font-weight: 800; font-size: 2.4rem; line-height: 1; }
+    .stat-card .stat-label { color: var(--text-muted); font-weight: 700; font-size: .98rem; }
+    .stat-card.c-total::before  { background: var(--gold); }
+    .stat-card.c-pc::before     { background: var(--info); }
+    .stat-card.c-print::before  { background: #c98cff; }
+    .stat-card.c-net::before    { background: #4dd6c2; }
+    .stat-card.c-broken::before { background: var(--danger); }
+    .stat-card.c-active::before { background: var(--success); }
+
+    /* ============================ FORMULAIRES ============================ */
+    .form-control, .form-select {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: .7rem .9rem; font-size: 1.05rem;
+    }
+    .form-control:focus, .form-select:focus {
+      background: var(--surface-2); color: var(--text);
+      border-color: var(--accent); box-shadow: 0 0 0 .2rem rgba(201,162,39,.25);
+    }
+    .form-control::placeholder { color: var(--text-muted); opacity: .8; }
+    .form-label { font-weight: 700; color: var(--text); margin-bottom: .35rem; }
+    label, .form-text { color: var(--text-muted); }
+
+    /* Champ mot de passe avec bouton « œil » (afficher / masquer) */
+    .pass-wrap { position: relative; }
+    .pass-wrap .form-control { padding-right: 3.1rem; }
+    .pass-eye {
+      position: absolute; top: 50%; right: .45rem; transform: translateY(-50%);
+      width: 40px; height: 40px; border-radius: 10px; cursor: pointer;
+      background: transparent; border: 1px solid transparent; color: var(--text-muted);
+      display: grid; place-items: center; font-size: 1.15rem; line-height: 1; transition: var(--trans);
+    }
+    .pass-eye:hover { color: var(--accent); background: var(--surface-2); }
+
+    /* ============================ TABLEAU ============================ */
+    .table-wrap { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border-soft); }
+    table.inv { width: 100%; border-collapse: collapse; }
+    table.inv th, table.inv td { padding: .85rem 1rem; text-align: left; vertical-align: middle; }
+    table.inv thead th {
+      background: var(--surface-2); color: var(--accent); font-family: var(--font-mono);
+      font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--border);
+    }
+    table.inv tbody tr { border-bottom: 1px solid var(--border-soft); transition: var(--trans); }
+    table.inv tbody tr:hover { background: var(--surface-2); }
+    .thumb { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-soft); background: var(--surface-2); }
+
+    /* Vignette cliquable : indique qu'on peut agrandir la photo */
+    .thumb.clickable { cursor: zoom-in; }
+    .thumb.clickable:hover { border-color: var(--accent); filter: brightness(1.08); }
+
+    /* Visionneuse d'image (lightbox) : agrandit la photo au format 512×512 */
+    #lightbox {
+      position: fixed; inset: 0; z-index: 1090; display: none; place-items: center; padding: 1rem;
+      background: rgba(0,0,0,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    #lightbox.show { display: grid; }
+    .lightbox-frame {
+      position: relative; width: 512px; height: 512px; max-width: 92vw; max-height: 88vh;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      background: var(--surface-2); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .lightbox-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .lightbox-close {
+      position: absolute; top: 10px; right: 10px; z-index: 2;
+      width: 42px; height: 42px; border-radius: 12px; cursor: pointer; line-height: 1;
+      border: 1px solid var(--border); color: var(--accent-on); font-size: 1.25rem;
+      background: linear-gradient(140deg, var(--gold), var(--gold-deep));
+      display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.4); transition: var(--trans);
+    }
+    .lightbox-close:hover { filter: brightness(1.1); }
+
+    /* Badges d'état */
+    .badge-soft { font-weight: 700; padding: .35em .7em; border-radius: 999px; font-size: .82rem; border: 1px solid transparent; white-space: nowrap; }
+    .badge-active { color: var(--success); background: rgba(81,207,133,.14); border-color: rgba(81,207,133,.4); }
+    .badge-broken { color: var(--danger); background: rgba(255,107,107,.14); border-color: rgba(255,107,107,.4); }
+    .badge-type   { color: var(--accent); background: var(--surface-2); border-color: var(--border); }
+    .badge-off    { color: var(--text-muted); background: var(--surface-2); border-color: var(--border-soft); }
+
+    /* ============================ PAGINATION ============================ */
+    /* Barre de pagination accessible (WCAG AA) — palette obsidienne / or */
+    .pager-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: .8rem; margin-top: 1rem;
+    }
+    .pager-info { color: var(--text-muted); font-weight: 700; font-size: .92rem; }
+    .pager-info strong { color: var(--text); }
+    .pager { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+    .pager-btn {
+      min-width: 40px; height: 40px; padding: 0 .7rem; border-radius: 10px;
+      border: 1px solid var(--border-soft); background: var(--surface-2); color: var(--text);
+      font-family: var(--font-mono); font-weight: 700; font-size: .92rem; cursor: pointer;
+      display: inline-grid; place-items: center; transition: var(--trans);
+    }
+    .pager-btn:hover:not(:disabled):not(.active) { border-color: var(--accent); color: var(--accent); }
+    .pager-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .pager-btn.active {
+      background: linear-gradient(140deg, var(--gold), var(--gold-deep));
+      color: var(--accent-on); border-color: transparent; cursor: default;
+      box-shadow: 0 6px 16px rgba(201,162,39,.30);
+    }
+    .pager-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .pager-ellipsis { min-width: 28px; text-align: center; color: var(--text-muted); font-weight: 700; user-select: none; }
+    .pager-size { display: flex; align-items: center; gap: .5rem; color: var(--text-muted); font-weight: 700; font-size: .92rem; }
+    .pager-size .form-select { width: auto; padding: .4rem 2rem .4rem .7rem; font-size: .92rem; }
+
+    /* ============================ AUTHENTIFICATION ============================ */
+    .auth-shell { min-height: calc(100vh - 70px); display: grid; place-items: center; padding: 2rem 1rem; }
+    .auth-card { width: 100%; max-width: 460px; }
+
+    /* ============================ DIVERS ============================ */
+    .text-muted-2 { color: var(--text-muted) !important; }
+    .divider { height: 1px; background: var(--border-soft); margin: 1.4rem 0; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    footer.app-footer { border-top: 1px solid var(--border); color: var(--text-muted); }
+
+    /* ====================== BOUTON « ASCENSEUR » (retour en haut) ============ */
+    /* Signature MODE 83 : bouton ascenseur avec sons de départ / arrivée (Web Audio API) */
+    #backTop {
+      position: fixed; right: 22px; bottom: 22px; z-index: 1040;
+      width: 54px; height: 54px; border-radius: 16px; cursor: pointer;
+      border: 1px solid var(--border); color: var(--accent-on);
+      background: linear-gradient(140deg, var(--gold), var(--gold-deep));
+      box-shadow: 0 10px 26px rgba(201,162,39,.4);
+      display: grid; place-items: center; font-size: 1.4rem;
+      opacity: 0; transform: translateY(20px); pointer-events: none;
+      transition: opacity var(--trans), transform var(--trans), filter var(--trans);
+    }
+    #backTop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    #backTop:hover { filter: brightness(1.1); }
+
+    /* ====================== ACCESSIBILITÉ : mouvement réduit ============ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+
+    /* ====================== IMPRESSION ============ */
+    @media print {
+      .topbar, #backTop, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+    }
+
+    /* ============================================
+       DATE & HEURE EN TEMPS RÉEL
+============================================ */
+    .datetime-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.38rem 0.9rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 100px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: default;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+    .datetime-pill:hover {
+      border-color: rgba(201, 168, 76, 0.5);
+      transform: translateY(-1px);
+    }
+    .dt-icon { color: var(--gold); }
+    #datetimeClock {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.03em;
+    }
+    #datetimeDate {
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+    }
+    @media (max-width: 767px) {
+      #datetimeDate { display: none; }
+    }
+    /* ============================================
+      DATE & HEURE EN TEMPS RÉEL
+    ============================================ */
+
+    /* ============================================
+       MÉTÉO TEMPS RÉEL — Barre de navigation
+============================================ */
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.38rem 0.9rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 100px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: default;
+      user-select: none;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+      min-width: 88px;
+    }
+
+    /* Shimmer de fond au survol */
+    .weather-pill::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(6, 182, 212, 0.1) 0%,
+        transparent 100%
+      );
+      opacity: 0;
+      transition: opacity var(--transition);
+      border-radius: inherit;
+    }
+    .weather-pill:hover::before { opacity: 1; }
+
+    .weather-pill:hover {
+      border-color: rgba(6, 182, 212, 0.5);
+      color: var(--ps-cyan);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.22);
+    }
+
+    /* Icône météo (emoji) */
+    .weather-icon {
+      font-size: 1.05rem;
+      line-height: 1;
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+    .weather-pill:hover .weather-icon { transform: scale(1.25); }
+
+    /* Température */
+    .weather-temp {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ps-cyan);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    /* Ville */
+    .weather-city {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      max-width: 88px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Point vert "live" — clignote quand les données sont à jour */
+    .weather-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ps-green);
+      box-shadow: 0 0 5px var(--ps-green);
+      flex-shrink: 0;
+      animation: liveBlink 2.4s ease-in-out infinite;
+      will-change: opacity;
+    }
+
+    @keyframes liveBlink {
+      0%, 100% { opacity: 1;   }
+      50%       { opacity: 0.2; }
+    }
+
+    /* État chargement — pulser le texte */
+    .weather-loading .weather-temp,
+    .weather-loading .weather-city {
+      animation: weatherPulse 1.3s ease-in-out infinite;
+      will-change: opacity;
+    }
+    .weather-loading .weather-live-dot { display: none; }
+
+    @keyframes weatherPulse {
+      0%, 100% { opacity: 0.35; }
+      50%       { opacity: 1;    }
+    }
+
+    /* État erreur */
+    .weather-error {
+      opacity: 0.5;
+      cursor: help;
+    }
+    .weather-error:hover { transform: none; box-shadow: none; }
+    .weather-error .weather-live-dot { display: none; }
+
+    /* Responsive — tablette : masquer la ville */
+    @media (max-width: 1199px) {
+      .weather-city { display: none; }
+      .weather-pill { min-width: unset; }
+    }
+
+    /* Mobile — dans le menu déroulant : ré-afficher la ville */
+    @media (max-width: 991px) {
+      .weather-city  { display: inline; }
+      .weather-pill  { margin-top: 0.25rem; margin-bottom: 0.25rem; }
+    }
+
+    /* Très petits écrans : icône + température seulement */
+    @media (max-width: 360px) {
+      .weather-city { display: none; }
+    }
+
+    /* Thème clair */
+    [data-bs-theme="light"] .weather-temp { color: var(--ps-blue-deep); }
+    [data-bs-theme="light"] .weather-pill:hover {
+      border-color: rgba(6, 182, 212, 0.45);
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.15);
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .weather-live-dot,
+      .weather-loading .weather-temp,
+      .weather-loading .weather-city { animation: none !important; }
+    }
+
+
+    /* ============================================
+       MÉTÉO TEMPS RÉEL — Barre de navigation
+    ============================================ */
+
+  </style>
+</head>
+
+<body data-theme="dark">
+  <!-- Lien d'évitement pour les utilisateurs au clavier / lecteurs d'écran -->
+  <a href="#main" class="skip-link">Aller au contenu principal</a>
+
+  <!-- ============================ BARRE DE NAVIGATION ============================ -->
+  <header class="topbar" role="banner">
+    <nav class="container py-2 d-flex align-items-center justify-content-between flex-wrap gap-2" aria-label="Navigation principale">
+      <a href="#/dashboard" class="brand" aria-label="Inventaire Informatique TSSR — Accueil">
+        <span class="logo" aria-hidden="true">⌬</span>
+        <span>Inventaire <span style="color:var(--accent)">TSSR</span></span>
+      </a>
+
+      <!-- ═══ DATE & HEURE EN TEMPS RÉEL ═══ -->
+        <div class="datetime-pill ms-lg-2 me-lg-1"
+            id="datetimePill"
+            role="timer"
+            aria-live="off"
+            aria-label="Date et heure actuelles"
+            title="Date et heure locales">
+          <span class="dt-icon" aria-hidden="true">🗓️</span>
+          <span id="datetimeDate">…</span>
+          <span aria-hidden="true">·</span>
+          <span id="datetimeClock">--:--:--</span>
+        </div>
+      <!-- ═══ DATE & HEURE EN TEMPS RÉEL ═══ -->
+
+      <!-- ═══ MÉTÉO TEMPS RÉEL ═══ -->
+          <div class="weather-pill ms-lg-2 me-lg-1"
+              id="weatherPill"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              aria-label="Chargement de la météo…"
+              title="Localisation en cours…">
+            <span class="weather-icon" id="weatherIcon" aria-hidden="true">🌡️</span>
+            <span class="weather-temp"     id="weatherTemp">--°</span>
+            <span class="weather-city"     id="weatherCity">Localisation…</span>
+            <span class="weather-live-dot" id="weatherLiveDot" aria-hidden="true"></span>
+          </div>
+          <!-- ═══ MÉTÉO TEMPS RÉEL ═══ -->
+
+      <!-- Liens visibles uniquement quand l'utilisateur est connecté -->
+      <div id="navLinks" class="d-none align-items-center gap-1 flex-wrap" role="navigation"></div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button id="themeToggle" class="theme-toggle" type="button"
+                aria-label="Basculer entre le mode clair et sombre" title="Changer de thème">🌙</button>
+        <div id="navUser" class="d-none align-items-center gap-2"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ============================ ZONE DE CONTENU (rendue par le routeur) ============================ -->
+  <main id="main" role="main" class="container py-4"></main>
+
+  <!-- ============================ PIED DE PAGE ============================ -->
+  <footer class="app-footer py-4 mt-3">
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+      <span>© <span id="year"></span> MODE 83 — Inventaire informatique TSSR</span>
+      <span class="mono" style="font-size:.85rem">HTML5 · Bootstrap 5.3 · JS Vanilla · LocalStorage · IndexedDB · Fetch</span>
+    </div>
+  </footer>
+
+  <!-- Bouton ascenseur (retour en haut) -->
+  <button id="backTop" type="button" aria-label="Remonter en haut de la page" title="Retour en haut">▲</button>
+
+  <!-- Visionneuse d'image : affiche une vignette en grand (512×512), fermable par la croix -->
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Image agrandie">
+    <div class="lightbox-frame">
+      <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Fermer l'image" title="Fermer">✕</button>
+      <img id="lightboxImg" alt="">
+    </div>
+  </div>
+
+  <!-- Conteneur des notifications (toasts) -->
+  <div id="toasts" class="position-fixed top-0 end-0 p-3" style="z-index:1080" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Bootstrap 5.3.0 (JavaScript) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+
+  <script>
+  /* =========================================================================
+     APPLICATION — JavaScript Vanilla (aucun framework)
+     Organisation : Stockage → Base d'images → Authentification → Données →
+                    Graphiques → Vues → Routeur → Initialisation
+     ========================================================================= */
+  "use strict";
+
+  /* ------------------------------------------------------------------ */
+  /* 1) CLÉS DE STOCKAGE & UTILITAIRES GÉNÉRIQUES                        */
+  /* ------------------------------------------------------------------ */
+  const LS = {
+    USERS:   'invtssr_users',     // Liste des comptes utilisateurs
+    SESSION: 'invtssr_session',   // Session active (utilisateur connecté)
+    EQUIP:   'invtssr_equip',     // Liste des équipements
+    THEME:   'invtssr_theme',     // Préférence de thème
+    SEEDED:  'invtssr_seeded'     // Indique si les données de démo ont été chargées
+  };
+
+  // Lecture sécurisée depuis le LocalStorage (renvoie une valeur par défaut si vide/corrompu)
+  // Déclaration d’une fonction nommée lsGet qui prend deux paramètres :
+  // - key : la clé utilisée dans le localStorage
+  // - fallback : la valeur à retourner si aucune donnée n’est trouvée ou en cas d’erreur
+  function lsGet(key, fallback) {
+    // Bloc try : on essaie d’exécuter le code suivant car localStorage peut parfois provoquer des erreurs
+    try 
+    { 
+      // On récupère la valeur stockée dans le localStorage à partir de la clé fournie
+      // Cette valeur est toujours une chaîne de caractères ou null si la clé n’existe pas
+      const v = localStorage.getItem(key); 
+      // Si une valeur existe (v n’est pas null), on la transforme depuis JSON en objet JavaScript
+      // Sinon, on retourne directement la valeur de secours (fallback)
+      return v ? JSON.parse(v) : fallback;
+    }
+    // Bloc catch : si une erreur survient (JSON invalide, localStorage inaccessible, etc.)
+    catch (e) 
+    { 
+      // En cas d’erreur, on retourne la valeur par défaut fournie en paramètre
+      return fallback; 
+    }
+  }
+  // Écriture dans le LocalStorage
+  function lsSet(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+
+  // Génère un identifiant unique simple
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  // Échappe le HTML pour éviter toute injection lors de l'affichage des données saisies
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => (
+      { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]
+    ));
+  }
+
+  // Affiche une notification temporaire (toast Bootstrap)
+  function toast(message, type = 'gold') {
+    const palette = { gold:'var(--accent)', success:'var(--success)', danger:'var(--danger)', info:'var(--info)' };
+    const el = document.createElement('div');
+    el.className = 'glass p-3 mb-2 d-flex align-items-center gap-2';
+    el.style.borderLeft = '4px solid ' + (palette[type] || palette.gold);
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<span style="font-weight:700">' + esc(message) + '</span>';
+    document.getElementById('toasts').appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; }, 2600);
+    setTimeout(() => el.remove(), 3000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 2) SÉCURITÉ — HACHAGE DES MOTS DE PASSE (SubtleCrypto / SHA-256)    */
+  /* ------------------------------------------------------------------ */
+  // Génère un « sel » aléatoire pour renforcer le hachage
+  function genSalt() {
+    const a = new Uint8Array(16);
+    crypto.getRandomValues(a);
+    return Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+  }
+  // Hache un mot de passe avec son sel (on ne stocke jamais le mot de passe en clair)
+  async function hashPassword(password, salt) {
+    const data = new TextEncoder().encode(salt + ':' + password);
+    const buf  = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 3) INDEXEDDB — STOCKAGE DES IMAGES D'ÉQUIPEMENTS                    */
+  /* ------------------------------------------------------------------ */
+  // Ouvre (ou crée) la base de données IndexedDB dédiée aux images
+  function openImageDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('invtssr_images_db', 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('images')) db.createObjectStore('images', { keyPath: 'id' });
+      };
+      req.onsuccess = e => resolve(e.target.result);
+      req.onerror   = e => reject(e.target.error);
+    });
+  }
+  // Enregistre une image (Blob) associée à un identifiant
+  async function putImage(id, blob) {
+    const db = await openImageDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('images', 'readwrite');
+      tx.objectStore('images').put({ id, blob });
+      tx.oncomplete = () => resolve();
+      tx.onerror    = () => reject(tx.error);
+    });
+  }
+  // Récupère une image par son identifiant
+  async function getImage(id) {
+    if (!id) return null;
+    const db = await openImageDB();
+    return new Promise((resolve, reject) => {
+      const tx  = db.transaction('images', 'readonly');
+      const req = tx.objectStore('images').get(id);
+      req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+      req.onerror   = () => reject(req.error);
+    });
+  }
+  // Supprime une image
+  async function delImage(id) {
+    if (!id) return;
+    const db = await openImageDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction('images', 'readwrite');
+      tx.objectStore('images').delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror    = () => resolve();
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 4) AUTHENTIFICATION & GESTION DE SESSION (LocalStorage)            */
+  /* ------------------------------------------------------------------ */
+  const Auth = {
+    // Renvoie tous les utilisateurs enregistrés
+    users() { return lsGet(LS.USERS, []); },
+
+    // Renvoie l'utilisateur actuellement connecté (ou null)
+    current() {
+      const s = lsGet(LS.SESSION, null);
+      if (!s) return null;
+      return this.users().find(u => u.id === s.userId) || null;
+    },
+
+    // Inscription d'un nouvel utilisateur
+    async register({ username, email, password, role }) {
+      const users = this.users();
+      // Vérifie l'unicité de l'adresse e-mail
+      if (users.some(u => u.email.toLowerCase() === email.toLowerCase()))
+        throw new Error("Cette adresse e-mail est déjà utilisée.");
+      const salt = genSalt();
+      const user = {
+        id: uid(), username, email,
+        salt, hash: await hashPassword(password, salt),
+        role: role || 'user', createdAt: Date.now()
+      };
+      users.push(user);
+      lsSet(LS.USERS, users);
+      return user;
+    },
+
+    // Connexion : vérifie l'e-mail et le mot de passe
+    async login(email, password) {
+      const user = this.users().find(u => u.email.toLowerCase() === email.toLowerCase());
+      if (!user) throw new Error("Aucun compte trouvé avec cette adresse e-mail.");
+      const hash = await hashPassword(password, user.salt);
+      if (hash !== user.hash) throw new Error("Mot de passe incorrect.");
+      // Un compte désactivé par l'administrateur ne peut pas se connecter
+      if (user.active === false) throw new Error("Ce compte a été désactivé. Contactez l'administrateur.");
+      // On ne stocke que l'identifiant en session (pas le mot de passe)
+      lsSet(LS.SESSION, { userId: user.id, at: Date.now() });
+      return user;
+    },
+
+    // Déconnexion sécurisée : on efface la session
+    logout() { localStorage.removeItem(LS.SESSION); },
+
+    // Met à jour les informations d'un utilisateur (réservé à l'administrateur)
+    updateUser(id, fields) {
+      const users = this.users();
+      const i = users.findIndex(u => u.id === id);
+      if (i === -1) throw new Error("Utilisateur introuvable.");
+      // Vérifie que la nouvelle adresse e-mail n'est pas déjà utilisée par un autre compte
+      if (fields.email && users.some(u => u.id !== id && u.email.toLowerCase() === fields.email.toLowerCase()))
+        throw new Error("Cette adresse e-mail est déjà utilisée.");
+      users[i] = { ...users[i], ...fields };
+      lsSet(LS.USERS, users);
+      return users[i];
+    },
+
+    // Active ou désactive un compte
+    setActive(id, active) {
+      const users = this.users();
+      const i = users.findIndex(u => u.id === id);
+      if (i === -1) return;
+      users[i].active = active;
+      lsSet(LS.USERS, users);
+    },
+
+    // Supprime un compte utilisateur
+    removeUser(id) { lsSet(LS.USERS, this.users().filter(u => u.id !== id)); }
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* 5) DONNÉES — GESTION DES ÉQUIPEMENTS                               */
+  /* ------------------------------------------------------------------ */
+  const TYPES   = { ordinateur: 'Ordinateur', imprimante: 'Imprimante', reseau: 'Équipement réseau' };
+  const STATUTS = { actif: 'Actif', panne: 'En panne' };
+
+  const Equip = {
+    all() { return lsGet(LS.EQUIP, []); },
+    save(list) { lsSet(LS.EQUIP, list); document.dispatchEvent(new Event('data:changed')); },
+
+    // Renvoie les équipements visibles par l'utilisateur (l'admin voit tout)
+    visibleFor(user) {
+      const list = this.all();
+      return user.role === 'admin' ? list : list.filter(e => e.ownerId === user.id);
+    },
+
+    get(id) { return this.all().find(e => e.id === id) || null; },
+
+    // Ajoute un équipement
+    add(data) {
+      const list = this.all();
+      const item = { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), ...data };
+      list.push(item);
+      this.save(list);
+      return item;
+    },
+    // Modifie un équipement existant
+    update(id, data) {
+      const list = this.all();
+      const i = list.findIndex(e => e.id === id);
+      if (i === -1) return null;
+      list[i] = { ...list[i], ...data, updatedAt: Date.now() };
+      this.save(list);
+      return list[i];
+    },
+    // Supprime un équipement (et son image associée)
+    async remove(id) {
+      const item = this.get(id);
+      if (item && item.imageId) await delImage(item.imageId);
+      this.save(this.all().filter(e => e.id !== id));
+    },
+
+    // Calcule les statistiques à partir d'une liste d'équipements
+    stats(list) {
+      return {
+        total:      list.length,
+        ordinateur: list.filter(e => e.type === 'ordinateur').length,
+        imprimante: list.filter(e => e.type === 'imprimante').length,
+        reseau:     list.filter(e => e.type === 'reseau').length,
+        panne:      list.filter(e => e.status === 'panne').length,
+        actif:      list.filter(e => e.status === 'actif').length
+      };
+    }
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* 5 bis) SAUVEGARDE / RESTAURATION / RÉINITIALISATION (réservé admin) */
+  /*        Export JSON (photos comprises) · Import JSON · Remise à zéro  */
+  /* ------------------------------------------------------------------ */
+
+  // Convertit un Blob (image IndexedDB) en chaîne « data URL » base64
+  // afin de pouvoir l'inclure directement dans le fichier JSON exporté.
+  function blobToDataURL(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload  = () => resolve(r.result);
+      r.onerror = () => reject(r.error || new Error('Lecture image impossible'));
+      r.readAsDataURL(blob);
+    });
+  }
+
+  // Opération inverse : reconstruit un Blob image à partir d'une « data URL »
+  // base64 lue dans un fichier importé (pour la réenregistrer dans IndexedDB).
+  function dataURLToBlob(dataURL) {
+    const str   = String(dataURL);
+    const comma = str.indexOf(',');
+    const head  = str.slice(0, comma);
+    const body  = str.slice(comma + 1);
+    const mime  = (head.match(/data:([^;]+)/) || [, 'application/octet-stream'])[1];
+    const bin   = atob(body);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  // TÉLÉCHARGEMENT ROBUSTE — sérialise un objet en JSON et force l'enregistrement
+  // d'un fichier. Plusieurs voies de déclenchement sont tentées successivement pour
+  // couvrir les navigateurs stricts (activation utilisateur perdue après un « await »,
+  // Safari, contextes restreints…). Renvoie true si une voie a pu être déclenchée.
+  function triggerJSONDownload(payload, filename) {
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+
+    let ok = false;
+    // 1) clic natif (cas standard)
+    try { a.click(); ok = true; }
+    catch (_) { /* on tente une autre voie */ }
+    // 2) événement souris synthétique (si .click() est ignoré)
+    if (!ok) {
+      try {
+        a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+        ok = true;
+      } catch (_) { /* on tente une dernière voie */ }
+    }
+    // 3) ouverture directe de l'URL du Blob (ultime recours)
+    if (!ok) {
+      try { window.open(url, '_blank'); ok = true; } catch (_) { ok = false; }
+    }
+
+    // Nettoyage différé : on laisse au navigateur le temps de démarrer le téléchargement
+    setTimeout(() => { try { a.remove(); } catch (_) {} URL.revokeObjectURL(url); }, 1500);
+    return ok;
+  }
+
+  // ------------------------------------------------------------------
+  // ENREGISTREMENT « SUR LE BUREAU » (Windows 10 / 11)
+  // ------------------------------------------------------------------
+  // Tente d'enregistrer le fichier JSON directement sur le Bureau de l'utilisateur
+  // grâce à l'API native « File System Access » (Chrome / Edge sur Windows, en
+  // contexte sécurisé https/localhost) : la boîte d'enregistrement s'ouvre DÉJÀ
+  // positionnée sur le Bureau (option « startIn: 'desktop' »), il suffit alors de
+  // valider pour déposer le fichier sur le Bureau.
+  //
+  // ⚠️ Précision importante : pour des raisons de sécurité, aucun navigateur
+  //    n'autorise une page web à écrire un fichier sur le disque SANS la moindre
+  //    interaction. La fenêtre d'enregistrement (déjà ouverte sur le Bureau) est
+  //    donc la voie la plus proche possible d'un enregistrement « automatique ».
+  //
+  // Si l'API n'est pas disponible (Firefox, Safari, ou page ouverte en file://),
+  // on retombe automatiquement sur le téléchargement classique (dossier
+  // « Téléchargements »).
+  //
+  // Renvoie : { ok, desktop, aborted }
+  //   ok      → true si le fichier a bien été écrit / téléchargé
+  //   desktop → true si l'enregistrement a pu cibler le Bureau (API native)
+  //   aborted → true si l'utilisateur a fermé / annulé la boîte d'enregistrement
+  async function saveJSONToDesktop(payload, filename) {
+    const json = JSON.stringify(payload, null, 2);
+
+    // Voie privilégiée : API « File System Access » (Chrome / Edge · Windows 10/11)
+    if (window.isSecureContext && typeof window.showSaveFilePicker === 'function') {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: filename,
+          startIn: 'desktop',                 // ← la fenêtre s'ouvre sur le Bureau
+          types: [{
+            description: 'Inventaire TSSR (JSON)',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(new Blob([json], { type: 'application/json' }));
+        await writable.close();
+        return { ok: true, desktop: true, aborted: false };
+      } catch (err) {
+        // L'utilisateur a volontairement fermé / annulé la boîte → on respecte son choix
+        if (err && err.name === 'AbortError') {
+          return { ok: false, desktop: false, aborted: true };
+        }
+        // Tout autre cas (API indisponible, activation expirée…) → repli ci-dessous
+      }
+    }
+
+    // Repli universel : téléchargement classique (dossier « Téléchargements »)
+    const ok = triggerJSONDownload(payload, filename);
+    return { ok: ok, desktop: false, aborted: false };
+  }
+
+  // EXPORT — construit un objet JSON autonome contenant TOUS les équipements
+  // avec l'intégralité de leurs caractéristiques ET leur photo (encodée base64),
+  // puis déclenche le téléchargement d'un fichier .json horodaté.
+  async function exportEquipements() {
+    const list = Equip.all();
+    const equipements = [];
+    for (const e of list) {
+      let image = null;
+      if (e.imageId) {
+        try {
+          const blob = await getImage(e.imageId);
+          if (blob) image = await blobToDataURL(blob);
+        } catch (_) { image = null; }
+      }
+      // On exporte les caractéristiques métier complètes + l'image.
+      // (id / ownerId / imageId internes sont régénérés à l'import.)
+      equipements.push({
+        type:       e.type,
+        name:       e.name,
+        brand:      e.brand,
+        os:         e.os,
+        serial:     e.serial,
+        status:     e.status,
+        location:   e.location,
+        assignedTo: e.assignedTo,
+        notes:      e.notes,
+        createdAt:  e.createdAt,
+        updatedAt:  e.updatedAt,
+        image:      image            // « data:image/...;base64,... » ou null
+      });
+    }
+    const payload = {
+      format:     'inventaire-tssr-export',
+      version:    1,
+      exportedAt: new Date().toISOString(),
+      count:      equipements.length,
+      equipements
+    };
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const res   = await saveJSONToDesktop(payload, 'inventaire-tssr-' + stamp + '.json');
+    return { count: equipements.length, desktop: !!res.desktop, aborted: !!res.aborted };
+  }
+
+  // IMPORT — lit un fichier JSON (issu de l'export ou compatible), recrée
+  // chaque équipement avec ses caractéristiques complètes et sa photo, puis
+  // les AJOUTE à l'inventaire existant (sans rien supprimer).
+  async function importEquipements(file) {
+    const text = await file.text();
+    let data;
+    try { data = JSON.parse(text); }
+    catch (e) { throw new Error('Fichier JSON illisible ou corrompu.'); }
+
+    // On accepte soit { equipements: [...] }, soit un tableau brut [...]
+    const items = Array.isArray(data) ? data
+                : (data && Array.isArray(data.equipements) ? data.equipements : null);
+    if (!items) throw new Error('Format de fichier non reconnu (clé « equipements » attendue).');
+
+    const me   = Auth.current();
+    if (!me) throw new Error('Session expirée.');
+    const list = Equip.all();
+    let added = 0;
+
+    for (const it of items) {
+      if (!it || typeof it !== 'object') continue;
+
+      // Réenregistre l'éventuelle image dans IndexedDB sous un nouvel identifiant
+      let imageId = null;
+      if (it.image && typeof it.image === 'string' && it.image.indexOf('data:') === 0) {
+        try {
+          const blob = dataURLToBlob(it.image);
+          imageId = uid();
+          await putImage(imageId, blob);
+        } catch (_) { imageId = null; }
+      }
+
+      list.push({
+        id:         uid(),
+        ownerId:    me.id,                                  // rattaché à l'admin qui importe
+        imageId:    imageId,
+        type:       TYPES[it.type]     ? it.type   : 'ordinateur',
+        name:       String(it.name || 'Équipement importé'),
+        brand:      String(it.brand || ''),
+        os:         String(it.os || ''),
+        serial:     String(it.serial || ''),
+        status:     STATUTS[it.status] ? it.status : 'actif',
+        location:   String(it.location || ''),
+        assignedTo: String(it.assignedTo || ''),
+        notes:      String(it.notes || ''),
+        createdAt:  typeof it.createdAt === 'number' ? it.createdAt : Date.now(),
+        updatedAt:  Date.now()
+      });
+      added++;
+    }
+
+    Equip.save(list);     // déclenche « data:changed » (rafraîchit les graphiques)
+    return added;
+  }
+
+  // RÉINITIALISATION — supprime définitivement TOUS les équipements ainsi que
+  // toutes leurs photos (les comptes utilisateurs ne sont pas touchés).
+  async function resetEquipements() {
+    const list = Equip.all();
+    const count = list.length;
+    for (const e of list) { if (e.imageId) await delImage(e.imageId); }
+    Equip.save([]);       // déclenche « data:changed »
+    return count;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 5 ter) SAUVEGARDE / RESTAURATION / RÉINITIALISATION — PAR UTILISATEUR */
+  /*        Chaque utilisateur (ou administrateur) gère UNIQUEMENT SES       */
+  /*        propres équipements, photos comprises, en toute indépendance     */
+  /*        vis-à-vis de l'administrateur principal ou secondaire.           */
+  /* ------------------------------------------------------------------ */
+
+  // EXPORT PERSONNEL — n'exporte QUE les équipements appartenant à l'utilisateur
+  // actuellement connecté (avec leurs caractéristiques complètes ET leurs photos),
+  // puis déclenche le téléchargement d'un fichier .json horodaté et nominatif.
+  async function exportMyEquipements() {
+    const me   = Auth.current();
+    if (!me) throw new Error('Session expirée.');
+    const list = Equip.all().filter(e => e.ownerId === me.id);   // seulement les miens
+    const equipements = [];
+    for (const e of list) {
+      let image = null;
+      if (e.imageId) {
+        try {
+          const blob = await getImage(e.imageId);
+          if (blob) image = await blobToDataURL(blob);
+        } catch (_) { image = null; }
+      }
+      equipements.push({
+        type:       e.type,
+        name:       e.name,
+        brand:      e.brand,
+        os:         e.os,
+        serial:     e.serial,
+        status:     e.status,
+        location:   e.location,
+        assignedTo: e.assignedTo,
+        notes:      e.notes,
+        createdAt:  e.createdAt,
+        updatedAt:  e.updatedAt,
+        image:      image            // « data:image/...;base64,... » ou null
+      });
+    }
+    const payload = {
+      format:     'inventaire-tssr-export',
+      version:    1,
+      scope:      'utilisateur',          // marque ce fichier comme un export personnel
+      ownerName:  me.username,
+      exportedAt: new Date().toISOString(),
+      count:      equipements.length,
+      equipements
+    };
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const safe  = String(me.username || 'utilisateur').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'utilisateur';
+    const res   = await saveJSONToDesktop(payload, 'mes-equipements-' + safe + '-' + stamp + '.json');
+    return { count: equipements.length, desktop: !!res.desktop, aborted: !!res.aborted };
+  }
+
+  // IMPORT PERSONNEL — lit un fichier JSON et AJOUTE chaque équipement au parc de
+  // l'utilisateur connecté (chaque élément importé lui est rattaché en propre).
+  // Aucun équipement existant n'est supprimé : les éléments s'ajoutent simplement.
+  async function importMyEquipements(file) {
+    const me = Auth.current();
+    if (!me) throw new Error('Session expirée.');
+    const text = await file.text();
+    let data;
+    try { data = JSON.parse(text); }
+    catch (e) { throw new Error('Fichier JSON illisible ou corrompu.'); }
+
+    const items = Array.isArray(data) ? data
+                : (data && Array.isArray(data.equipements) ? data.equipements : null);
+    if (!items) throw new Error('Format de fichier non reconnu (clé « equipements » attendue).');
+
+    const list = Equip.all();
+    let added = 0;
+
+    for (const it of items) {
+      if (!it || typeof it !== 'object') continue;
+
+      // Réenregistre l'éventuelle image dans IndexedDB sous un nouvel identifiant
+      let imageId = null;
+      if (it.image && typeof it.image === 'string' && it.image.indexOf('data:') === 0) {
+        try {
+          const blob = dataURLToBlob(it.image);
+          imageId = uid();
+          await putImage(imageId, blob);
+        } catch (_) { imageId = null; }
+      }
+
+      list.push({
+        id:         uid(),
+        ownerId:    me.id,                                  // rattaché à l'utilisateur courant
+        imageId:    imageId,
+        type:       TYPES[it.type]     ? it.type   : 'ordinateur',
+        name:       String(it.name || 'Équipement importé'),
+        brand:      String(it.brand || ''),
+        os:         String(it.os || ''),
+        serial:     String(it.serial || ''),
+        status:     STATUTS[it.status] ? it.status : 'actif',
+        location:   String(it.location || ''),
+        assignedTo: String(it.assignedTo || ''),
+        notes:      String(it.notes || ''),
+        createdAt:  typeof it.createdAt === 'number' ? it.createdAt : Date.now(),
+        updatedAt:  Date.now()
+      });
+      added++;
+    }
+
+    Equip.save(list);     // déclenche « data:changed » (rafraîchit les graphiques)
+    return added;
+  }
+
+  // RÉINITIALISATION PERSONNELLE — supprime définitivement UNIQUEMENT les
+  // équipements de l'utilisateur connecté (et leurs photos). Les équipements
+  // des autres comptes et les comptes eux-mêmes ne sont jamais touchés.
+  async function resetMyEquipements() {
+    const me = Auth.current();
+    if (!me) throw new Error('Session expirée.');
+    const all  = Equip.all();
+    const mine = all.filter(e => e.ownerId === me.id);
+    const count = mine.length;
+    for (const e of mine) { if (e.imageId) await delImage(e.imageId); }
+    // On ne conserve que les équipements n'appartenant PAS à l'utilisateur courant
+    Equip.save(all.filter(e => e.ownerId !== me.id));   // déclenche « data:changed »
+    return count;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 6) AMORÇAGE DES DONNÉES DE DÉMO via l'API FETCH                     */
+  /* ------------------------------------------------------------------ */
+  // Au premier lancement, on charge un jeu de données de démonstration.
+  // Démonstration concrète de l'API Fetch : on lit un fichier JSON généré
+  // localement (Blob) sans dépendre d'un serveur externe (fonctionne hors-ligne).
+  async function seedDemoData() {
+    if (lsGet(LS.SEEDED, false)) return;       // Déjà amorcé : on ne refait rien
+
+    // 1. Crée un compte administrateur par défaut (si aucun compte n'existe)
+    if (Auth.users().length === 0) {
+      await Auth.register({
+        username: 'Administrateur', email: 'admin@tssr.fr',
+        password: 'Admin1234!', role: 'admin'
+      });
+    }
+    const admin = Auth.users().find(u => u.role === 'admin');
+
+    // 2. Définit le jeu de données de démo et le sérialise en JSON
+    const demoJSON = JSON.stringify([
+      { type:'ordinateur', name:'Poste accueil 01', brand:'Dell',    os:'Windows 11', status:'actif', serial:'DL-AC-0001', location:'Accueil',     assignedTo:'Camille Roux' },
+      { type:'ordinateur', name:'Poste compta 03',  brand:'HP',      os:'Windows 10', status:'panne', serial:'HP-CP-0003', location:'Comptabilité', assignedTo:'Léa Martin' },
+      { type:'ordinateur', name:'Portable direction',brand:'Lenovo', os:'Windows 11', status:'actif', serial:'LN-DR-0007', location:'Direction',    assignedTo:'O. Bernard' },
+      { type:'ordinateur', name:'Station dev 02',    brand:'Apple',  os:'macOS',      status:'actif', serial:'AP-DV-0002', location:'Atelier',      assignedTo:'N. Petit' },
+      { type:'imprimante', name:'Imprimante étage 1',brand:'HP',     os:'—',          status:'actif', serial:'HP-IMP-101', location:'Étage 1',      assignedTo:'Partagée' },
+      { type:'imprimante', name:'Copieur principal', brand:'Canon',  os:'—',          status:'panne', serial:'CN-COP-001', location:'Reprographie', assignedTo:'Partagée' },
+      { type:'reseau',     name:'Switch cœur 24p',   brand:'Cisco',  os:'IOS',        status:'actif', serial:'CS-SW-0024', location:'Local technique', assignedTo:'Infrastructure' },
+      { type:'reseau',     name:'Pare-feu UTM',      brand:'Fortinet',os:'FortiOS',   status:'actif', serial:'FT-FW-0001', location:'Local technique', assignedTo:'Infrastructure' },
+      { type:'reseau',     name:'Borne Wi-Fi RDC',   brand:'Ubiquiti',os:'UniFi',     status:'panne', serial:'UB-AP-0005', location:'RDC',          assignedTo:'Infrastructure' }
+    ]);
+
+    // 3. UTILISATION DE FETCH : on lit ce JSON via un objet Blob + URL temporaire
+    const blob = new Blob([demoJSON], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    try {
+      const response = await fetch(url);              // ← Appel Fetch
+      if (!response.ok) throw new Error('Réponse invalide');
+      const demo = await response.json();             // ← Lecture JSON via Fetch
+      const list = Equip.all();
+      demo.forEach(d => list.push({
+        id: uid(), ownerId: admin.id, imageId: null,
+        createdAt: Date.now(), updatedAt: Date.now(), notes: 'Donnée de démonstration', ...d
+      }));
+      lsSet(LS.EQUIP, list);
+    } finally {
+      URL.revokeObjectURL(url);                        // On libère l'URL temporaire
+    }
+    lsSet(LS.SEEDED, true);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 7) GRAPHIQUES — dessinés en JavaScript Vanilla sur <canvas>        */
+  /* ------------------------------------------------------------------ */
+  // Récupère une couleur du thème courant à partir d'une variable CSS
+  function cssVar(name) { return getComputedStyle(document.body).getPropertyValue(name).trim(); }
+
+  // Graphique en anneau (doughnut) — répartition par type ou par état
+  function drawDoughnut(canvas, segments) {
+    const dpr  = window.devicePixelRatio || 1;
+    const wrap = canvas.parentElement.getBoundingClientRect();
+    const size = Math.max(180, Math.min(wrap.width, 280));
+    canvas.width  = size * dpr; canvas.height = size * dpr;
+    canvas.style.width = size + 'px'; canvas.style.height = size + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, size, size);
+
+    const total = segments.reduce((s, x) => s + x.value, 0);
+    const cx = size / 2, cy = size / 2, r = size / 2 - 8, inner = r * 0.62;
+    let start = -Math.PI / 2;
+
+    if (total === 0) {
+      // Anneau vide si aucune donnée
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.arc(cx, cy, inner, 0, Math.PI * 2, true);
+      ctx.fillStyle = cssVar('--surface-2'); ctx.fill();
+    } else {
+      segments.forEach(seg => {
+        const angle = (seg.value / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, start + angle);
+        ctx.closePath();
+        ctx.fillStyle = seg.color;
+        ctx.fill();
+        start += angle;
+      });
+      // Trou central (effet anneau)
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath(); ctx.arc(cx, cy, inner, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    // Total affiché au centre
+    ctx.fillStyle = cssVar('--text');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 ' + (size * 0.18) + 'px Playfair Display, serif';
+    ctx.fillText(String(total), cx, cy - 6);
+    ctx.fillStyle = cssVar('--text-muted');
+    ctx.font = '700 ' + (size * 0.06) + 'px Atkinson Hyperlegible, sans-serif';
+    ctx.fillText('ÉQUIPEMENTS', cx, cy + size * 0.10);
+  }
+
+  // Graphique en barres verticales — comparaison de catégories
+  function drawBars(canvas, bars) {
+    const dpr  = window.devicePixelRatio || 1;
+    const wrap = canvas.parentElement.getBoundingClientRect();
+    const w = Math.max(260, wrap.width), h = 240;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { l: 36, r: 14, t: 16, b: 42 };
+    const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
+    const max = Math.max(1, ...bars.map(b => b.value));
+    const step = Math.ceil(max / 4) || 1;
+    const top = step * 4;
+
+    // Lignes de repère horizontales + valeurs de l'axe Y
+    ctx.strokeStyle = cssVar('--border-soft');
+    ctx.fillStyle   = cssVar('--text-muted');
+    ctx.font = '600 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + plotH - (i / 4) * plotH;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillText(String(step * i), pad.l - 6, y);
+    }
+
+    // Barres
+    const bw = plotW / bars.length;
+    bars.forEach((b, i) => {
+      const bh = (b.value / top) * plotH;
+      const x  = pad.l + i * bw + bw * 0.2;
+      const y  = pad.t + plotH - bh;
+      const width = bw * 0.6;
+      ctx.fillStyle = b.color;
+      // Rectangle à coins arrondis
+      const rr = Math.min(8, width / 2);
+      ctx.beginPath();
+      ctx.moveTo(x, y + rr);
+      ctx.arcTo(x, y, x + rr, y, rr);
+      ctx.arcTo(x + width, y, x + width, y + rr, rr);
+      ctx.lineTo(x + width, pad.t + plotH);
+      ctx.lineTo(x, pad.t + plotH);
+      ctx.closePath(); ctx.fill();
+      // Valeur au-dessus de la barre
+      ctx.fillStyle = cssVar('--text');
+      ctx.font = '700 13px Atkinson Hyperlegible, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      if (b.value > 0) ctx.fillText(String(b.value), x + width / 2, y - 4);
+      // Étiquette de l'axe X
+      ctx.fillStyle = cssVar('--text-muted');
+      ctx.font = '700 12px Atkinson Hyperlegible, sans-serif';
+      ctx.textBaseline = 'top';
+      ctx.fillText(b.label, x + width / 2, pad.t + plotH + 8);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 8) VUES — chaque fonction renvoie le HTML d'une page                */
+  /* ------------------------------------------------------------------ */
+  const $ = sel => document.querySelector(sel);
+  const main = () => document.getElementById('main');
+
+  /* ---- Vue : Connexion ---- */
+  function viewLogin() {
+    return `
+    <section class="auth-shell">
+      <div class="auth-card panel">
+        <p class="eyebrow">Accès sécurisé</p>
+        <h1 class="mb-1">Connexion</h1>
+        <p class="text-muted-2 mb-4">Identifiez-vous pour gérer votre parc informatique.</p>
+        <form id="loginForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="li-email">Adresse e-mail</label>
+            <input type="email" id="li-email" class="form-control" autocomplete="email" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="li-pass">Mot de passe</label>
+            <div class="pass-wrap">
+              <input type="password" id="li-pass" class="form-control" autocomplete="current-password" required>
+              <button type="button" class="pass-eye" data-eye="li-pass" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">👁</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-gold w-100 mb-3">Se connecter</button>
+          <p class="text-center mb-0">Pas encore de compte ?
+            <a href="#/register">Créer un compte</a></p>
+        </form>
+        <div class="divider"></div>
+        <p class="text-muted-2 mb-0" style="font-size:.92rem">
+          Compte de démonstration administrateur :<br>
+          <span class="mono">admin@tssr.fr</span> / <span class="mono">Admin1234!</span>
+        </p>
+      </div>
+    </section>`;
+  }
+  // Active les boutons « œil » : affiche ou masque le mot de passe au clic
+  function wirePasswordToggles() {
+    document.querySelectorAll('[data-eye]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.eye);
+        if (!input) return;
+        const reveal = input.type === 'password';      // Vrai si le champ est masqué
+        input.type = reveal ? 'text' : 'password';
+        btn.textContent = reveal ? '🙈' : '👁';
+        const label = reveal ? 'Masquer le mot de passe' : 'Afficher le mot de passe';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+      });
+    });
+  }
+
+  function wireLogin() {
+    wirePasswordToggles();
+    $('#loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await Auth.login($('#li-email').value.trim(), $('#li-pass').value);
+        toast('Connexion réussie. Bienvenue !', 'success');
+        location.hash = '#/dashboard';
+      } catch (err) { toast(err.message, 'danger'); }
+    });
+  }
+
+  /* ---- Vue : Inscription ---- */
+  function viewRegister() {
+    return `
+    <section class="auth-shell">
+      <div class="auth-card panel">
+        <p class="eyebrow">Nouveau compte</p>
+        <h1 class="mb-1">Inscription</h1>
+        <p class="text-muted-2 mb-4">Créez votre compte pour commencer l'inventaire.</p>
+        <form id="regForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="rg-name">Nom d'utilisateur</label>
+            <input type="text" id="rg-name" class="form-control" autocomplete="username" required minlength="2">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="rg-email">Adresse e-mail</label>
+            <input type="email" id="rg-email" class="form-control" autocomplete="email" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="rg-pass">Mot de passe</label>
+            <div class="pass-wrap">
+              <input type="password" id="rg-pass" class="form-control" autocomplete="new-password" required minlength="6">
+              <button type="button" class="pass-eye" data-eye="rg-pass" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">👁</button>
+            </div>
+            <span class="form-text">6 caractères minimum.</span>
+          </div>
+          <button type="submit" class="btn-gold w-100 mb-3">Créer mon compte</button>
+          <p class="text-center mb-0">Déjà inscrit ? <a href="#/login">Se connecter</a></p>
+        </form>
+      </div>
+    </section>`;
+  }
+  function wireRegister() {
+    wirePasswordToggles();
+    $('#regForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const username = $('#rg-name').value.trim();
+      const email    = $('#rg-email').value.trim();
+      const password = $('#rg-pass').value;
+      if (username.length < 2)  return toast("Le nom d'utilisateur est trop court.", 'danger');
+      if (password.length < 6)  return toast('Le mot de passe doit faire 6 caractères minimum.', 'danger');
+      try {
+        const u = await Auth.register({ username, email, password, role: 'user' });
+        await Auth.login(email, password);
+        toast('Compte créé. Bienvenue, ' + esc(u.username) + ' !', 'success');
+        location.hash = '#/dashboard';
+      } catch (err) { toast(err.message, 'danger'); }
+    });
+  }
+
+  /* ---- Vue : Tableau de bord (statistiques + graphiques) ---- */
+  function viewDashboard() {
+    const user = Auth.current();
+    const list = Equip.visibleFor(user);
+    const s = Equip.stats(list);
+    const isAdmin = user.role === 'admin';
+
+    const card = (cls, icon, value, label) => `
+      <div class="col-6 col-lg-4 col-xl-2">
+        <div class="stat-card ${cls}">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="stat-icon" aria-hidden="true">${icon}</span>
+          </div>
+          <div class="stat-value">${value}</div>
+          <div class="stat-label">${label}</div>
+        </div>
+      </div>`;
+
+    return `
+    <section>
+      <p class="eyebrow">${isAdmin ? 'Vue administrateur — parc complet' : 'Votre espace personnel'}</p>
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+          <h1 class="mb-1">Tableau de bord</h1>
+          <p class="text-muted-2 mb-0">Bonjour ${esc(user.username)}, voici l'état ${isAdmin ? 'de l\'ensemble du parc' : 'de votre parc'}.</p>
+        </div>
+        <a href="#/equipement/nouveau" class="btn-gold">+ Ajouter un équipement</a>
+      </div>
+
+      <div class="row g-3 mb-4">
+        ${card('c-total','⌬',  s.total,      'Total équipements')}
+        ${card('c-pc','🖥️',    s.ordinateur, 'Ordinateurs')}
+        ${card('c-print','🖨️', s.imprimante, 'Imprimantes')}
+        ${card('c-net','🌐',    s.reseau,     'Équip. réseau')}
+        ${card('c-active','✓',  s.actif,      'Actifs')}
+        ${card('c-broken','⚠',  s.panne,      'En panne')}
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-5">
+          <div class="panel h-100">
+            <p class="eyebrow">Répartition par type</p>
+            <h2 class="h4 mb-3">Composition du parc</h2>
+            <div class="d-flex justify-content-center mb-3"><canvas id="chartType" role="img" aria-label="Répartition des équipements par type"></canvas></div>
+            <div id="legendType" class="d-flex flex-column gap-2"></div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="panel h-100">
+            <p class="eyebrow">Vue d'ensemble</p>
+            <h2 class="h4 mb-3">Statistiques par catégorie ${isAdmin ? '<span class="badge-soft badge-type ms-1">mise à jour auto</span>' : ''}</h2>
+            <canvas id="chartBars" role="img" aria-label="Statistiques des équipements par catégorie"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ░░ MES DONNÉES — sauvegarde / restauration / réinitialisation PERSONNELLES ░░ -->
+      <!-- Chaque utilisateur gère SES propres équipements (photos comprises),         -->
+      <!-- indépendamment de l'administrateur principal ou secondaire.                 -->
+      <div class="panel mt-4">
+        <p class="eyebrow">Mes données personnelles</p>
+        <h2 class="h4 mb-2">Sauvegarder, restaurer ou réinitialiser mes équipements</h2>
+        <p class="text-muted-2 mb-3">Exportez <strong>vos</strong> équipements (caractéristiques <strong>et</strong> photos) dans un fichier JSON, réimportez un fichier dans votre espace, ou videz uniquement <strong>votre</strong> liste. Ces actions ne concernent que vos propres équipements${isAdmin ? ' (en tant qu\'administrateur, vous agissez ici sur vos équipements personnels uniquement)' : ''} : les comptes et les équipements des autres utilisateurs ne sont jamais touchés.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn-gold"  type="button" id="me-export">⬇️ Exporter mes équipements (JSON + photos)</button>
+          <button class="btn-ghost" type="button" id="me-import">⬆️ Importer dans mon espace</button>
+          <button class="btn-ghost" type="button" id="me-reset" style="border-color:rgba(255,107,107,.45);color:var(--danger)">♻️ Réinitialiser mes équipements</button>
+          <input type="file" id="me-import-file" accept="application/json,.json" hidden aria-hidden="true">
+        </div>
+      </div>
+    </section>`;
+  }
+  function wireDashboard() {
+    const user = Auth.current();
+
+    // (Re)dessine les deux graphiques à partir des données courantes
+    function render() {
+      const list = Equip.visibleFor(user);
+      const s = Equip.stats(list);
+
+      const typeSegments = [
+        { label: 'Ordinateurs',  value: s.ordinateur, color: cssVar('--info') },
+        { label: 'Imprimantes',  value: s.imprimante, color: '#c98cff' },
+        { label: 'Équip. réseau',value: s.reseau,     color: '#4dd6c2' }
+      ];
+      const donut = document.getElementById('chartType');
+      if (donut) drawDoughnut(donut, typeSegments);
+
+      // Légende du graphique en anneau
+      const legend = document.getElementById('legendType');
+      if (legend) legend.innerHTML = typeSegments.map(seg => `
+        <div class="d-flex align-items-center justify-content-between">
+          <span class="d-flex align-items-center gap-2">
+            <span class="legend-dot" style="background:${seg.color}"></span>${seg.label}
+          </span>
+          <strong class="mono">${seg.value}</strong>
+        </div>`).join('');
+
+      const bars = document.getElementById('chartBars');
+      if (bars) drawBars(bars, [
+        { label: 'Ordinateurs', value: s.ordinateur, color: cssVar('--info') },
+        { label: 'Imprimantes', value: s.imprimante, color: '#c98cff' },
+        { label: 'Réseau',      value: s.reseau,     color: '#4dd6c2' },
+        { label: 'Actifs',      value: s.actif,      color: cssVar('--success') },
+        { label: 'En panne',    value: s.panne,      color: cssVar('--danger') }
+      ]);
+    }
+    // Le rendu des graphiques ne doit JAMAIS empêcher le câblage des boutons
+    // d'export / import / réinitialisation qui suit : on l'isole donc.
+    try { render(); } catch (e) { /* graphiques indisponibles : on continue */ }
+
+    // Mise à jour automatique : on redessine dès que les données changent…
+    const onData  = () => render();
+    const onTheme = () => render();
+    const onResize = () => render();
+    document.addEventListener('data:changed', onData);
+    document.addEventListener('theme:changed', onTheme);
+    window.addEventListener('resize', onResize);
+
+    // …et, pour l'administrateur, un rafraîchissement périodique du graphique global
+    let timer = null;
+    if (user.role === 'admin') timer = setInterval(render, 4000);
+
+    /* --- Mes données : export / import / réinitialisation PERSONNELS --- */
+    const myCount = () => Equip.all().filter(e => e.ownerId === user.id).length;
+
+    // EXPORT PERSONNEL
+    const meExport = document.getElementById('me-export');
+    if (meExport) meExport.addEventListener('click', async () => {
+      const nb = myCount();
+      const message = (nb === 0)
+        ? 'EXPORTATION DE MES ÉQUIPEMENTS\n\n'
+          + 'Votre liste personnelle est actuellement vide. Le fichier JSON généré '
+          + 'sera une sauvegarde valide ne contenant aucun équipement '
+          + '(utile comme modèle ou point de départ).\n\n'
+          + 'Lancer tout de même l\'exportation ?'
+        : 'EXPORTATION DE MES ÉQUIPEMENTS\n\n'
+          + 'Vous êtes sur le point de télécharger un fichier JSON contenant '
+          + 'vos ' + nb + ' équipement' + (nb > 1 ? 's' : '') + ' '
+          + 'ainsi que toutes leurs photos.\n\n'
+          + 'Aucune donnée ne sera modifiée ni supprimée : ce fichier sert de sauvegarde '
+          + 'personnelle et pourra être réimporté plus tard.\n\n'
+          + 'Lancer l\'exportation ?';
+      if (!confirm(message)) return;
+      try {
+        const r = await exportMyEquipements();
+        if (r.aborted) {
+          toast('Exportation annulée.', 'info');
+        } else if (r.desktop) {
+          toast('Export de la liste de vos équipements réussi, à récupérer sur votre bureau.', 'success');
+        } else {
+          toast('Export de la liste de vos équipements réussi, à récupérer dans votre dossier Téléchargements.', 'success');
+        }
+      } catch (err) {
+        toast('Échec de l\'export : ' + err.message, 'danger');
+      }
+    });
+
+    // IMPORT PERSONNEL
+    const meImport     = document.getElementById('me-import');
+    const meImportFile = document.getElementById('me-import-file');
+    if (meImport && meImportFile) {
+      meImport.addEventListener('click', () => {
+        const message = 'IMPORTATION DANS MON ESPACE\n\n'
+          + 'Vous allez choisir un fichier JSON. Les équipements qu\'il contient '
+          + '(avec leurs caractéristiques complètes et leurs photos) seront AJOUTÉS '
+          + 'à VOTRE liste personnelle et vous seront rattachés.\n\n'
+          + '• Vos équipements déjà présents NE seront PAS supprimés.\n'
+          + '• Aucun écrasement : les éléments importés s\'ajoutent simplement.\n\n'
+          + 'Continuer et sélectionner un fichier ?';
+        if (!confirm(message)) return;
+        meImportFile.value = '';     // permet de réimporter deux fois le même fichier
+        meImportFile.click();
+      });
+
+      meImportFile.addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        let count = null;
+        try {
+          const data  = JSON.parse(await file.text());
+          const items = Array.isArray(data) ? data
+                      : (data && Array.isArray(data.equipements) ? data.equipements : null);
+          if (!items) throw new Error('Format non reconnu');
+          count = items.length;
+        } catch (_) {
+          toast('Fichier invalide : JSON illisible ou format non reconnu.', 'danger');
+          return;
+        }
+        const confirmMsg = 'CONFIRMER L\'IMPORTATION\n\n'
+          + 'Le fichier « ' + file.name + ' » contient ' + count + ' équipement' + (count > 1 ? 's' : '') + '.\n\n'
+          + 'Ils seront ajoutés à VOTRE inventaire personnel (aucune suppression).\n\n'
+          + 'Confirmer l\'importation ?';
+        if (!confirm(confirmMsg)) return;
+        try {
+          const added = await importMyEquipements(file);
+          toast('Import réussi : ' + added + ' équipement' + (added > 1 ? 's' : '') + ' ajouté' + (added > 1 ? 's' : '') + '.', 'success');
+          render();   // rafraîchit immédiatement les graphiques du tableau de bord
+        } catch (err) {
+          toast('Échec de l\'import : ' + err.message, 'danger');
+        }
+      });
+    }
+
+    // RÉINITIALISATION PERSONNELLE — double confirmation, action irréversible
+    const meReset = document.getElementById('me-reset');
+    if (meReset) meReset.addEventListener('click', async () => {
+      const nb = myCount();
+      if (nb === 0) { toast('Votre liste d\'équipements est déjà vide.', 'info'); return; }
+      const message = '⚠️ RÉINITIALISATION DE MES ÉQUIPEMENTS\n\n'
+        + 'Vous êtes sur le point de SUPPRIMER DÉFINITIVEMENT vos '
+        + nb + ' équipement' + (nb > 1 ? 's' : '') + ' ainsi que toutes leurs photos.\n\n'
+        + '• Seuls VOS équipements sont concernés.\n'
+        + '• Les comptes et les équipements des autres utilisateurs NE seront PAS touchés.\n'
+        + '• Cette action est IRRÉVERSIBLE.\n\n'
+        + 'Pensez à exporter une sauvegarde au préalable.\n\n'
+        + 'Confirmer la suppression de TOUS mes équipements ?';
+      if (!confirm(message)) return;
+      if (!confirm('Dernière confirmation\n\nValider supprimera ' + nb + ' équipement' + (nb > 1 ? 's' : '') + ' sans aucune possibilité de retour.\n\nContinuer ?')) return;
+      try {
+        const n = await resetMyEquipements();
+        toast('Réinitialisation effectuée : ' + n + ' équipement' + (n > 1 ? 's' : '') + ' supprimé' + (n > 1 ? 's' : '') + '.', 'success');
+        render();   // rafraîchit les graphiques
+      } catch (err) {
+        toast('Échec de la réinitialisation : ' + err.message, 'danger');
+      }
+    });
+
+    // Nettoyage des écouteurs lorsqu'on quitte la vue
+    cleanupCurrentView = () => {
+      document.removeEventListener('data:changed', onData);
+      document.removeEventListener('theme:changed', onTheme);
+      window.removeEventListener('resize', onResize);
+      if (timer) clearInterval(timer);
+    };
+  }
+
+  /* ---- Vue : Liste des équipements (recherche + filtres) ---- */
+  function viewList() {
+    const user = Auth.current();
+    const isAdmin = user.role === 'admin';
+    // Construit la liste des marques présentes pour alimenter le filtre
+    const brands = [...new Set(Equip.visibleFor(user).map(e => e.brand).filter(Boolean))].sort();
+    const oses   = [...new Set(Equip.visibleFor(user).map(e => e.os).filter(Boolean))].sort();
+
+    return `
+    <section>
+      <p class="eyebrow">${isAdmin ? 'Parc complet' : 'Vos équipements'}</p>
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <h1 class="mb-0">Inventaire des équipements</h1>
+        <a href="#/equipement/nouveau" class="btn-gold">+ Ajouter un équipement</a>
+      </div>
+
+      <!-- Barre de recherche et filtres -->
+      <div class="panel mb-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md">
+            <label class="form-label" for="f-search">Rechercher</label>
+            <input type="search" id="f-search" class="form-control" placeholder="Tous critères : nom, série, marque, système, lieu, état, utilisateur…">
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label" for="f-brand">Marque</label>
+            <select id="f-brand" class="form-select">
+              <option value="">Toutes</option>
+              ${brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label" for="f-os">Système</label>
+            <select id="f-os" class="form-select">
+              <option value="">Tous</option>
+              ${oses.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label" for="f-type">Type</label>
+            <select id="f-type" class="form-select">
+              <option value="">Tous</option>
+              <option value="ordinateur">Ordinateurs</option>
+              <option value="imprimante">Imprimantes</option>
+              <option value="reseau">Réseau</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label" for="f-status">État</label>
+            <select id="f-status" class="form-select">
+              <option value="">Tous</option>
+              <option value="actif">Actif</option>
+              <option value="panne">En panne</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="listResult"></div>
+    </section>`;
+  }
+  function wireList() {
+    const user = Auth.current();
+    const isAdmin = user.role === 'admin';
+
+    // --- État de pagination (conservé entre deux rendus de la vue) ---
+    let currentPage = 1;     // page actuellement affichée
+    let pageSize    = 10;    // nombre d'équipements par page
+
+    // Applique recherche + filtres puis affiche le tableau
+    async function render() {
+      const q      = $('#f-search').value.trim().toLowerCase();
+      const brand  = $('#f-brand').value;
+      const os     = $('#f-os').value;
+      const type   = $('#f-type').value;
+      const status = $('#f-status').value;
+
+      let list = Equip.visibleFor(user).filter(e => {
+        if (brand  && e.brand  !== brand)  return false;
+        if (os     && e.os     !== os)     return false;
+        if (type   && e.type   !== type)   return false;
+        if (status && e.status !== status) return false;
+        if (q) {
+          // Recherche sur TOUS les critères de l'équipement (n'importe quel champ)
+          const owner = Auth.users().find(u => u.id === e.ownerId);
+          const hay = [
+            e.name, e.serial, e.location, e.assignedTo, e.brand, e.os,
+            e.type, TYPES[e.type],                                   // type brut + libellé
+            e.status, (e.status === 'actif' ? 'actif' : 'en panne'), // état brut + libellé
+            owner ? owner.username : ''                              // propriétaire (admin)
+          ].join(' ').toLowerCase();
+          // Multi-mots : chaque terme saisi doit être présent (ET logique) → ciblage précis
+          const terms = q.split(/\s+/).filter(Boolean);
+          if (!terms.every(t => hay.includes(t))) return false;
+        }
+        return true;
+      }).sort((a, b) => b.updatedAt - a.updatedAt);
+
+      // --- Pagination : on découpe la liste filtrée en pages ---
+      const total      = list.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;   // borne haute (ex. après suppression)
+      if (currentPage < 1)          currentPage = 1;            // borne basse
+      const startIdx   = (currentPage - 1) * pageSize;
+      const pageItems  = list.slice(startIdx, startIdx + pageSize);
+      const firstShown = total ? startIdx + 1 : 0;
+      const lastShown  = Math.min(startIdx + pageSize, total);
+
+      const wrap = document.getElementById('listResult');
+
+      if (list.length === 0) {
+        wrap.innerHTML = `<div class="panel text-center py-5">
+          <div style="font-size:2.4rem" aria-hidden="true">🗂️</div>
+          <h2 class="h4 mt-2">Aucun équipement trouvé</h2>
+          <p class="text-muted-2">Modifiez vos filtres ou ajoutez un nouvel équipement.</p>
+          <a href="#/equipement/nouveau" class="btn-gold mt-2">+ Ajouter un équipement</a>
+        </div>`;
+        return;
+      }
+
+      // Construction des lignes du tableau
+      wrap.innerHTML = `
+        <p class="text-muted-2 mb-2">
+          <strong>${total}</strong> équipement(s) trouvé(s)${total ? ` — affichage de <strong>${firstShown}</strong> à <strong>${lastShown}</strong>` : ''}.
+        </p>
+        <div class="table-wrap panel p-0">
+          <table class="inv">
+            <thead>
+              <tr>
+                <th scope="col">Image</th>
+                <th scope="col">Équipement</th>
+                <th scope="col">Type</th>
+                <th scope="col">Marque</th>
+                <th scope="col">Système</th>
+                <th scope="col">Série</th>
+                <th scope="col">Lieu</th>
+                ${isAdmin ? '<th scope="col">Propriétaire</th>' : ''}
+                <th scope="col">État</th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${pageItems.map(e => rowHTML(e, isAdmin)).join('')}
+            </tbody>
+          </table>
+        </div>
+        ${pagerBarHTML(total, totalPages)}`;
+
+      // Charge les vignettes depuis IndexedDB (de façon asynchrone)
+      pageItems.forEach(async e => {
+        if (!e.imageId) return;
+        const blob = await getImage(e.imageId);
+        if (!blob) return;
+        const img = document.querySelector('img[data-thumb="' + e.id + '"]');
+        if (img) {
+          const url = URL.createObjectURL(blob);
+          img.src = url;
+          // La vignette devient cliquable : un clic l'affiche en grand (512×512)
+          img.classList.add('clickable');
+          img.tabIndex = 0;                                  // Accessible au clavier
+          img.setAttribute('role', 'button');
+          img.title = 'Agrandir la photo';
+          const open = () => openLightbox(url, img.alt);
+          img.addEventListener('click', open);
+          img.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
+        }
+      });
+
+      // Branche les boutons « Modifier » et « Supprimer »
+      wrap.querySelectorAll('[data-edit]').forEach(btn =>
+        btn.addEventListener('click', () => { location.hash = '#/equipement/edit/' + btn.dataset.edit; }));
+      wrap.querySelectorAll('[data-del]').forEach(btn =>
+        btn.addEventListener('click', async () => {
+          const item = Equip.get(btn.dataset.del);
+          if (confirm('Supprimer « ' + (item ? item.name : '') + ' » ? Cette action est définitive.')) {
+            await Equip.remove(btn.dataset.del);
+            toast('Équipement supprimé.', 'success');
+            render();
+          }
+        }));
+
+      // Branche les boutons de pagination (précédent / page numérotée / suivant)
+      wrap.querySelectorAll('[data-page]').forEach(btn =>
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.page;
+          if      (p === 'prev') currentPage = Math.max(1, currentPage - 1);
+          else if (p === 'next') currentPage = Math.min(totalPages, currentPage + 1);
+          else                   currentPage = parseInt(p, 10) || 1;
+          render();
+          // Ramène le haut du tableau dans le champ de vision (repère clair)
+          const top = document.getElementById('listResult');
+          if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }));
+
+      // Sélecteur du nombre d'éléments par page
+      const sizeSel = wrap.querySelector('#pageSize');
+      if (sizeSel) sizeSel.addEventListener('change', () => {
+        pageSize = parseInt(sizeSel.value, 10) || 10;
+        currentPage = 1;                 // on repart de la première page
+        render();
+      });
+    }
+
+    // Modèle d'une ligne du tableau
+    function rowHTML(e, admin) {
+      const owner = Auth.users().find(u => u.id === e.ownerId);
+      const stateBadge = e.status === 'actif'
+        ? '<span class="badge-soft badge-active">● Actif</span>'
+        : '<span class="badge-soft badge-broken">▲ En panne</span>';
+      return `
+        <tr>
+          <td><img class="thumb" data-thumb="${e.id}" alt="Photo de ${esc(e.name)}"
+                   src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"></td>
+          <td><strong>${esc(e.name)}</strong><br><span class="text-muted-2" style="font-size:.85rem">${esc(e.assignedTo || '—')}</span></td>
+          <td><span class="badge-soft badge-type">${esc(TYPES[e.type] || e.type)}</span></td>
+          <td>${esc(e.brand || '—')}</td>
+          <td>${esc(e.os || '—')}</td>
+          <td class="mono" style="font-size:.85rem">${esc(e.serial || '—')}</td>
+          <td>${esc(e.location || '—')}</td>
+          ${admin ? `<td>${esc(owner ? owner.username : '—')}</td>` : ''}
+          <td>${stateBadge}</td>
+          <td class="text-end" style="white-space:nowrap">
+            <span class="d-inline-flex gap-2 justify-content-end">
+              <button class="icon-btn" data-edit="${e.id}" title="Modifier" aria-label="Modifier ${esc(e.name)}" style="width:38px;height:38px">✎</button>
+              <button class="icon-btn" data-del="${e.id}" title="Supprimer" aria-label="Supprimer ${esc(e.name)}" style="width:38px;height:38px">🗑</button>
+            </span>
+          </td>
+        </tr>`;
+    }
+
+    // Barre de pagination : sélecteur de taille + boutons de pages + position
+    function pagerBarHTML(total, totalPages) {
+      const sizes = [5, 10, 25, 50, 100];
+      const sizeOptions = sizes.map(n =>
+        `<option value="${n}"${n === pageSize ? ' selected' : ''}>${n}</option>`).join('');
+      return `
+        <nav class="pager-bar" role="navigation" aria-label="Pagination des équipements">
+          <div class="pager-size">
+            <label for="pageSize" class="mb-0">Par page :</label>
+            <select id="pageSize" class="form-select" aria-label="Nombre d'équipements par page">
+              ${sizeOptions}
+            </select>
+          </div>
+          <ul class="pager">
+            <li><button type="button" class="pager-btn" data-page="prev"
+                  ${currentPage === 1 ? 'disabled' : ''} aria-label="Page précédente">‹</button></li>
+            ${pageButtons(totalPages)}
+            <li><button type="button" class="pager-btn" data-page="next"
+                  ${currentPage === totalPages ? 'disabled' : ''} aria-label="Page suivante">›</button></li>
+          </ul>
+          <div class="pager-info">Page <strong>${currentPage}</strong> / <strong>${totalPages}</strong></div>
+        </nav>`;
+    }
+
+    // Boutons numérotés avec points de suspension (…) pour les grands volumes
+    function pageButtons(totalPages) {
+      const delta = 2;                         // pages affichées de part et d'autre de la page courante
+      const range = [];
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= currentPage - delta && i <= currentPage + delta)) range.push(i);
+      }
+      const out = []; let prev = 0;
+      for (const i of range) {
+        if (i - prev > 1) out.push('<li><span class="pager-ellipsis" aria-hidden="true">…</span></li>');
+        out.push(`<li><button type="button" class="pager-btn ${i === currentPage ? 'active' : ''}"
+            data-page="${i}" ${i === currentPage ? 'aria-current="page"' : ''} aria-label="Page ${i}">${i}</button></li>`);
+        prev = i;
+      }
+      return out.join('');
+    }
+
+    // Écouteurs sur la recherche et les filtres : tout changement ramène à la page 1
+    ['#f-search', '#f-brand', '#f-os', '#f-type', '#f-status'].forEach(sel =>
+      $(sel).addEventListener('input', () => { currentPage = 1; render(); }));
+    render();
+  }
+
+  /* ---- Vue : Formulaire (ajout / modification d'un équipement) ---- */
+  function viewForm(id) {
+    const editing = !!id;
+    const e = editing ? Equip.get(id) : null;
+    if (editing && !e) { return `<div class="panel">Équipement introuvable. <a href="#/equipements">Retour à la liste</a></div>`; }
+    const v = e || { type:'ordinateur', name:'', brand:'', os:'', status:'actif', serial:'', location:'', assignedTo:'', notes:'' };
+
+    const opt = (val, label, sel) => `<option value="${val}" ${sel === val ? 'selected' : ''}>${label}</option>`;
+
+    return `
+    <section>
+      <p class="eyebrow">${editing ? 'Modification' : 'Nouvel équipement'}</p>
+      <h1 class="mb-4">${editing ? 'Modifier l\'équipement' : 'Ajouter un équipement'}</h1>
+      <form id="equipForm" class="panel" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="e-name">Nom / désignation *</label>
+            <input id="e-name" class="form-control" required value="${esc(v.name)}" placeholder="Ex. : Poste accueil 01">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="e-type">Type d'équipement *</label>
+            <select id="e-type" class="form-select">
+              ${opt('ordinateur','Ordinateur', v.type)}
+              ${opt('imprimante','Imprimante', v.type)}
+              ${opt('reseau','Équipement réseau', v.type)}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="e-brand">Marque</label>
+            <input id="e-brand" class="form-control" value="${esc(v.brand)}" placeholder="Ex. : Dell, HP, Cisco…">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="e-os">Système d'exploitation</label>
+            <input id="e-os" class="form-control" value="${esc(v.os)}" placeholder="Ex. : Windows 11, macOS, IOS…">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="e-serial">Numéro de série</label>
+            <input id="e-serial" class="form-control mono" value="${esc(v.serial)}" placeholder="Ex. : DL-AC-0001">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="e-status">État *</label>
+            <select id="e-status" class="form-select">
+              ${opt('actif','Actif', v.status)}
+              ${opt('panne','En panne', v.status)}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="e-location">Emplacement</label>
+            <input id="e-location" class="form-control" value="${esc(v.location)}" placeholder="Ex. : Bureau 12, Local technique…">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="e-assigned">Utilisateur / affectation</label>
+            <input id="e-assigned" class="form-control" value="${esc(v.assignedTo)}" placeholder="Ex. : Camille Roux">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="e-notes">Notes</label>
+            <textarea id="e-notes" class="form-control" rows="2" placeholder="Informations complémentaires…">${esc(v.notes)}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="e-image">Photo de l'équipement (stockée dans IndexedDB)</label>
+            <input id="e-image" class="form-control" type="file" accept="image/*">
+            <div id="imgPreview" class="mt-2"></div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="submit" class="btn-gold">${editing ? 'Enregistrer les modifications' : 'Ajouter l\'équipement'}</button>
+          <a href="#/equipements" class="btn-ghost">Annuler</a>
+        </div>
+      </form>
+    </section>`;
+  }
+  // Redimensionne et compresse une image côté navigateur via <canvas>.
+  // file : fichier déposé · maxSize : plus grand côté en pixels · quality : 0 à 1
+  // Renvoie un Blob WebP (ou JPEG si le navigateur ne sait pas encoder le WebP).
+  function resizeImage(file, maxSize, quality) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        // Calcule les nouvelles dimensions en conservant les proportions
+        let width = img.naturalWidth, height = img.naturalHeight;
+        if (width > height && width > maxSize) { height = Math.round(height * maxSize / width); width = maxSize; }
+        else if (height >= width && height > maxSize) { width = Math.round(width * maxSize / height); height = maxSize; }
+        // Dessine l'image redimensionnée sur un canvas
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, width, height);
+        // Exporte en WebP en priorité, sinon en JPEG, sinon le fichier d'origine
+        canvas.toBlob(webp => {
+          if (webp) return resolve(webp);
+          canvas.toBlob(jpeg => resolve(jpeg || file), 'image/jpeg', quality);
+        }, 'image/webp', quality);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image illisible')); };
+      img.src = url;
+    });
+  }
+
+  function wireForm(id) {
+    const user = Auth.current();
+    const editing = !!id;
+    const existing = editing ? Equip.get(id) : null;
+    let pendingBlob = null;     // Nouvelle image éventuellement choisie
+
+    // Aperçu de l'image existante (chargée depuis IndexedDB)
+    if (existing && existing.imageId) {
+      getImage(existing.imageId).then(blob => {
+        if (blob) $('#imgPreview').innerHTML =
+          `<img class="thumb" style="width:90px;height:90px" alt="Aperçu actuel" src="${URL.createObjectURL(blob)}">`;
+      });
+    }
+
+    // Prévisualisation + redimensionnement (max 512 px) + compression WebP/JPEG
+    $('#e-image').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (!file) { pendingBlob = null; $('#imgPreview').innerHTML = ''; return; }
+      try {
+        // On optimise l'image avant de la conserver pour l'enregistrement
+        const blob = await resizeImage(file, 512, 0.85);
+        pendingBlob = blob;
+        const ko = Math.max(1, Math.round(blob.size / 1024));
+        const ext = (blob.type.split('/')[1] || 'image').toUpperCase();
+        $('#imgPreview').innerHTML =
+          `<img class="thumb" style="width:90px;height:90px" alt="Aperçu de la nouvelle image" src="${URL.createObjectURL(blob)}">
+           <span class="form-text d-block mt-1">Image optimisée automatiquement : ${ko} Ko · ${ext} · 512 px max.</span>`;
+      } catch (err) {
+        // Si l'optimisation échoue (format non géré), on garde le fichier d'origine
+        pendingBlob = file;
+        $('#imgPreview').innerHTML =
+          `<img class="thumb" style="width:90px;height:90px" alt="Aperçu de la nouvelle image" src="${URL.createObjectURL(file)}">`;
+      }
+    });
+
+    // Soumission du formulaire
+    $('#equipForm').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const name = $('#e-name').value.trim();
+      if (!name) return toast('Le nom de l\'équipement est obligatoire.', 'danger');
+
+      const data = {
+        name,
+        type:       $('#e-type').value,
+        brand:      $('#e-brand').value.trim(),
+        os:         $('#e-os').value.trim(),
+        serial:     $('#e-serial').value.trim(),
+        status:     $('#e-status').value,
+        location:   $('#e-location').value.trim(),
+        assignedTo: $('#e-assigned').value.trim(),
+        notes:      $('#e-notes').value.trim(),
+        ownerId:    existing ? existing.ownerId : user.id
+      };
+
+      // Gestion de l'image dans IndexedDB
+      if (pendingBlob) {
+        const imageId = (existing && existing.imageId) ? existing.imageId : uid();
+        await putImage(imageId, pendingBlob);
+        data.imageId = imageId;
+      } else if (existing) {
+        data.imageId = existing.imageId || null;
+      } else {
+        data.imageId = null;
+      }
+
+      if (editing) { Equip.update(id, data); toast('Équipement mis à jour.', 'success'); }
+      else         { Equip.add(data);         toast('Équipement ajouté.', 'success'); }
+      location.hash = '#/equipements';
+    });
+  }
+
+  /* ---- Vue : Administration (gestion globale + comptes) ---- */
+  function viewAdmin() {
+    const users = Auth.users();
+    const all = Equip.all();
+    const s = Equip.stats(all);
+    const me = Auth.current();   // Sert à empêcher l'admin d'agir sur son propre compte
+
+    return `
+    <section>
+      <p class="eyebrow">Espace administrateur</p>
+      <h1 class="mb-4">Administration du parc</h1>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-7">
+          <div class="panel h-100">
+            <p class="eyebrow">Statistiques globales — mise à jour automatique</p>
+            <h2 class="h4 mb-3">Ensemble du parc informatique</h2>
+            <canvas id="adminBars" role="img" aria-label="Statistiques globales du parc"></canvas>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="panel h-100">
+            <p class="eyebrow">Synthèse</p>
+            <h2 class="h4 mb-3">Indicateurs clés</h2>
+            <ul class="list-unstyled mb-0" style="line-height:2.1">
+              <li class="d-flex justify-content-between"><span>Total équipements</span><strong class="mono">${s.total}</strong></li>
+              <li class="d-flex justify-content-between"><span>Ordinateurs</span><strong class="mono">${s.ordinateur}</strong></li>
+              <li class="d-flex justify-content-between"><span>Imprimantes</span><strong class="mono">${s.imprimante}</strong></li>
+              <li class="d-flex justify-content-between"><span>Équipements réseau</span><strong class="mono">${s.reseau}</strong></li>
+              <li class="d-flex justify-content-between"><span>Actifs</span><strong class="mono" style="color:var(--success)">${s.actif}</strong></li>
+              <li class="d-flex justify-content-between"><span>En panne</span><strong class="mono" style="color:var(--danger)">${s.panne}</strong></li>
+              <li class="d-flex justify-content-between"><span>Comptes utilisateurs</span><strong class="mono">${users.length}</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel mb-4">
+        <p class="eyebrow">Données du parc</p>
+        <h2 class="h4 mb-2">Sauvegarde, restauration et réinitialisation</h2>
+        <p class="text-muted-2 mb-3">Exportez l'inventaire complet (caractéristiques <strong>et</strong> photos) dans un fichier JSON, réimportez un fichier d'inventaire, ou videz entièrement la liste des équipements. Un message de confirmation détaillé est affiché avant chaque action, pour plus de sécurité.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn-gold"  type="button" id="adm-export">⬇️ Exporter (JSON + photos)</button>
+          <button class="btn-ghost" type="button" id="adm-import">⬆️ Importer un fichier JSON</button>
+          <button class="btn-ghost" type="button" id="adm-reset" style="border-color:rgba(255,107,107,.45);color:var(--danger)">♻️ Réinitialiser la liste</button>
+          <input type="file" id="adm-import-file" accept="application/json,.json" hidden aria-hidden="true">
+        </div>
+      </div>
+
+      <!-- ░░ CRÉATION D'UN COMPTE PAR L'ADMINISTRATEUR PRINCIPAL ░░ -->
+      <!-- L'admin crée un nouvel utilisateur et lui attribue le rôle « Utilisateur »  -->
+      <!-- ou « Administrateur » (mêmes droits d'action qu'un administrateur).         -->
+      <div class="panel mb-4">
+        <p class="eyebrow">Nouveau compte</p>
+        <h2 class="h4 mb-2">Créer un utilisateur</h2>
+        <p class="text-muted-2 mb-3">Renseignez les informations du compte puis choisissez son rôle. Un <strong>administrateur</strong> dispose des mêmes possibilités d'action que vous (accès à l'administration, vue sur l'ensemble du parc, gestion des comptes). Un <strong>utilisateur</strong> ne gère que ses propres équipements.</p>
+        <form id="admCreateForm" class="row g-3" novalidate>
+          <div class="col-md-6">
+            <label class="form-label" for="ac-name">Nom d'utilisateur *</label>
+            <input id="ac-name" class="form-control" autocomplete="off" required minlength="2" placeholder="Ex. : Camille Roux">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ac-email">Adresse e-mail *</label>
+            <input id="ac-email" type="email" class="form-control" autocomplete="off" required placeholder="Ex. : camille@tssr.fr">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ac-pass">Mot de passe *</label>
+            <div class="pass-wrap">
+              <input id="ac-pass" type="password" class="form-control" autocomplete="new-password" required minlength="6" placeholder="6 caractères minimum">
+              <button type="button" class="pass-eye" data-eye="ac-pass" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">👁</button>
+            </div>
+            <span class="form-text">6 caractères minimum.</span>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ac-role">Rôle attribué *</label>
+            <select id="ac-role" class="form-select">
+              <option value="user">Utilisateur</option>
+              <option value="admin">Administrateur (mêmes droits que vous)</option>
+            </select>
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button type="submit" class="btn-gold" id="ac-submit">＋ Créer le compte</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <p class="eyebrow">Comptes</p>
+        <h2 class="h4 mb-3">Utilisateurs enregistrés</h2>
+        <div class="table-wrap p-0">
+          <table class="inv">
+            <thead><tr><th>Utilisateur</th><th>E-mail</th><th>Rôle</th><th>Équipements</th><th>État</th><th>Inscrit le</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+              ${users.map(u => {
+                const isSelf = me && u.id === me.id;                                  // Compte de l'admin connecté
+                const dis = isSelf ? ' disabled title="Action impossible sur votre propre compte"' : '';
+                return `
+                <tr>
+                  <td><strong>${esc(u.username)}</strong></td>
+                  <td>${esc(u.email)}</td>
+                  <td>${u.role === 'admin'
+                        ? '<span class="badge-soft badge-type">Administrateur</span>'
+                        : '<span class="badge-soft badge-active">Utilisateur</span>'}</td>
+                  <td class="mono">${all.filter(e => e.ownerId === u.id).length}</td>
+                  <td>${u.active === false
+                        ? '<span class="badge-soft badge-off">Désactivé</span>'
+                        : '<span class="badge-soft badge-active">Actif</span>'}</td>
+                  <td>${new Date(u.createdAt).toLocaleDateString('fr-FR')}</td>
+                  <td class="text-end">
+                    <div class="user-actions">
+                      <button class="btn-mini" data-uedit="${u.id}">Modifier</button>
+                      <button class="btn-mini" data-utoggle="${u.id}"${dis}>${u.active === false ? 'Activer' : 'Désactiver'}</button>
+                      <button class="btn-mini danger" data-udel="${u.id}"${dis}>Supprimer</button>
+                    </div>
+                  </td>
+                </tr>`; }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Fenêtre de modification d'un utilisateur (réservée à l'administrateur) -->
+      <div id="userEdit" class="user-edit-overlay" aria-hidden="true">
+        <div class="panel user-edit-card" role="dialog" aria-modal="true" aria-label="Modifier l'utilisateur">
+          <p class="eyebrow">Compte</p>
+          <h2 class="h4 mb-3">Modifier l'utilisateur</h2>
+          <input type="hidden" id="ue-id">
+          <div class="mb-3">
+            <label class="form-label" for="ue-name">Nom d'utilisateur</label>
+            <input id="ue-name" class="form-control" autocomplete="off">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="ue-email">Adresse e-mail</label>
+            <input id="ue-email" type="email" class="form-control" autocomplete="off">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="ue-role">Rôle</label>
+            <select id="ue-role" class="form-select">
+              <option value="user">Utilisateur</option>
+              <option value="admin">Administrateur</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2 justify-content-end">
+            <button class="btn-ghost" type="button" id="ue-cancel">Annuler</button>
+            <button class="btn-gold" type="button" id="ue-save">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </section>`;
+  }
+  function wireAdmin() {
+    function render() {
+      const s = Equip.stats(Equip.all());
+      const bars = document.getElementById('adminBars');
+      if (bars) drawBars(bars, [
+        { label: 'Ordinateurs', value: s.ordinateur, color: cssVar('--info') },
+        { label: 'Imprimantes', value: s.imprimante, color: '#c98cff' },
+        { label: 'Réseau',      value: s.reseau,     color: '#4dd6c2' },
+        { label: 'Actifs',      value: s.actif,      color: cssVar('--success') },
+        { label: 'En panne',    value: s.panne,      color: cssVar('--danger') }
+      ]);
+    }
+    render();
+
+    /* --- Gestion des comptes utilisateurs (réservée à l'administrateur) --- */
+    const me = Auth.current();
+    const overlay = document.getElementById('userEdit');
+
+    /* --- Création d'un nouveau compte par l'administrateur --- */
+    // Active le bouton « œil » du champ mot de passe de ce formulaire
+    wirePasswordToggles();
+    const createForm = document.getElementById('admCreateForm');
+    if (createForm) createForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const username = document.getElementById('ac-name').value.trim();
+      const email    = document.getElementById('ac-email').value.trim();
+      const password = document.getElementById('ac-pass').value;
+      const role     = document.getElementById('ac-role').value === 'admin' ? 'admin' : 'user';
+      if (username.length < 2) { toast("Le nom d'utilisateur est trop court.", 'danger'); return; }
+      if (!email)              { toast("L'adresse e-mail est obligatoire.", 'danger'); return; }
+      if (password.length < 6) { toast('Le mot de passe doit faire 6 caractères minimum.', 'danger'); return; }
+      const roleLabel = role === 'admin' ? 'Administrateur' : 'Utilisateur';
+      const confirmMsg = 'CRÉATION D\'UN COMPTE\n\n'
+        + 'Nom : ' + username + '\n'
+        + 'E-mail : ' + email + '\n'
+        + 'Rôle : ' + roleLabel + (role === 'admin' ? ' (mêmes droits que vous)' : '') + '\n\n'
+        + 'Confirmer la création de ce compte ?';
+      if (!confirm(confirmMsg)) return;
+      try {
+        // Auth.register crée le compte (mot de passe haché + sel) sans ouvrir de session :
+        // l'administrateur reste connecté sur son propre compte.
+        const u = await Auth.register({ username, email, password, role });
+        toast('Compte « ' + esc(u.username) + ' » créé (' + roleLabel + ').', 'success');
+        createForm.reset();
+        router();     // rafraîchit la liste des comptes et la synthèse
+      } catch (err) {
+        toast(err.message, 'danger');
+      }
+    });
+
+    // Ferme la fenêtre de modification
+    function closeUserEdit() { overlay.classList.remove('show'); overlay.setAttribute('aria-hidden', 'true'); }
+    // Ouvre la fenêtre de modification pré-remplie avec les infos de l'utilisateur
+    function openUserEdit(u) {
+      document.getElementById('ue-id').value = u.id;
+      document.getElementById('ue-name').value = u.username;
+      document.getElementById('ue-email').value = u.email;
+      document.getElementById('ue-role').value = u.role;
+      overlay.classList.add('show'); overlay.setAttribute('aria-hidden', 'false');
+      document.getElementById('ue-name').focus();
+    }
+
+    // Bouton « Modifier »
+    document.querySelectorAll('[data-uedit]').forEach(btn => btn.addEventListener('click', () => {
+      const u = Auth.users().find(x => x.id === btn.dataset.uedit);
+      if (u) openUserEdit(u);
+    }));
+
+    // Bouton « Activer / Désactiver »
+    document.querySelectorAll('[data-utoggle]').forEach(btn => btn.addEventListener('click', () => {
+      const u = Auth.users().find(x => x.id === btn.dataset.utoggle);
+      if (!u) return;
+      if (u.id === me.id) { toast('Vous ne pouvez pas désactiver votre propre compte.', 'danger'); return; }
+      const willDisable = u.active !== false;
+      if (willDisable && !confirm('Désactiver le compte de « ' + u.username + ' » ?\nCet utilisateur ne pourra plus se connecter tant qu\'il reste désactivé.')) return;
+      Auth.setActive(u.id, !willDisable);
+      toast(willDisable ? 'Compte désactivé.' : 'Compte réactivé.', 'success');
+      router();                                    // Rafraîchit la vue admin
+    }));
+
+    // Bouton « Supprimer » (avec message d'avertissement)
+    document.querySelectorAll('[data-udel]').forEach(btn => btn.addEventListener('click', async () => {
+      const u = Auth.users().find(x => x.id === btn.dataset.udel);
+      if (!u) return;
+      if (u.id === me.id) { toast('Vous ne pouvez pas supprimer votre propre compte.', 'danger'); return; }
+      const nb = Equip.all().filter(e => e.ownerId === u.id).length;
+      const message = 'ATTENTION — Suppression définitive\n\n'
+        + 'Vous êtes sur le point de supprimer le compte de « ' + u.username + ' ».\n'
+        + (nb > 0 ? 'Les ' + nb + ' équipement(s) rattachés à ce compte seront également supprimés.\n' : '')
+        + '\nCette action est irréversible. Confirmer ?';
+      if (!confirm(message)) return;
+      // On supprime d'abord les équipements (et leurs images) de l'utilisateur
+      const ids = Equip.all().filter(e => e.ownerId === u.id).map(e => e.id);
+      for (const id of ids) await Equip.remove(id);
+      Auth.removeUser(u.id);
+      toast('Compte supprimé.', 'success');
+      router();
+    }));
+
+    // Fenêtre de modification : enregistrement et annulation
+    if (overlay) {
+      document.getElementById('ue-cancel').addEventListener('click', closeUserEdit);
+      overlay.addEventListener('click', e => { if (e.target === overlay) closeUserEdit(); });
+      document.getElementById('ue-save').addEventListener('click', () => {
+        const id       = document.getElementById('ue-id').value;
+        const username = document.getElementById('ue-name').value.trim();
+        const email    = document.getElementById('ue-email').value.trim();
+        const role     = document.getElementById('ue-role').value;
+        if (username.length < 2) { toast("Le nom d'utilisateur est trop court.", 'danger'); return; }
+        if (!email)              { toast("L'adresse e-mail est obligatoire.", 'danger'); return; }
+        // L'admin connecté ne peut pas se retirer ses propres droits d'administrateur
+        if (id === me.id && role !== 'admin') { toast('Vous ne pouvez pas retirer vos propres droits administrateur.', 'danger'); return; }
+        try {
+          Auth.updateUser(id, { username, email, role });
+          toast('Utilisateur mis à jour.', 'success');
+          closeUserEdit();
+          router();
+        } catch (err) { toast(err.message, 'danger'); }
+      });
+      // Touche « Échap » pour fermer la fenêtre
+      document.addEventListener('keydown', function escUserEdit(e) {
+        if (e.key === 'Escape' && overlay.classList.contains('show')) closeUserEdit();
+      });
+    }
+
+    /* --- Données du parc : export / import / réinitialisation --- */
+
+    // EXPORT — message clair indiquant ce qui va être téléchargé (action non destructive)
+    const btnExport = document.getElementById('adm-export');
+    if (btnExport) btnExport.addEventListener('click', async () => {
+      const nb = Equip.all().length;
+      if (nb === 0) { toast('Aucun équipement à exporter pour le moment.', 'info'); return; }
+      const message = 'EXPORTATION DE L\'INVENTAIRE\n\n'
+        + 'Vous êtes sur le point de télécharger un fichier JSON contenant la totalité '
+        + 'des équipements du parc (' + nb + ' élément' + (nb > 1 ? 's' : '') + ') '
+        + 'ainsi que toutes leurs photos.\n\n'
+        + 'Aucune donnée ne sera modifiée ni supprimée : ce fichier sert de sauvegarde '
+        + 'et pourra être réimporté plus tard.\n\n'
+        + 'Lancer l\'exportation ?';
+      if (!confirm(message)) return;
+      try {
+        const r = await exportEquipements();
+        if (r.aborted) {
+          toast('Exportation annulée.', 'info');
+        } else if (r.desktop) {
+          toast('Export de la liste de vos équipements réussi, à récupérer sur votre bureau.', 'success');
+        } else {
+          toast('Export de la liste de vos équipements réussi, à récupérer dans votre dossier Téléchargements.', 'success');
+        }
+      } catch (err) {
+        toast('Échec de l\'export : ' + err.message, 'danger');
+      }
+    });
+
+    // IMPORT — message clair (ajout, sans suppression) puis ouverture du sélecteur de fichier
+    const btnImport  = document.getElementById('adm-import');
+    const fileImport = document.getElementById('adm-import-file');
+    if (btnImport && fileImport) {
+      btnImport.addEventListener('click', () => {
+        const message = 'IMPORTATION D\'ÉQUIPEMENTS\n\n'
+          + 'Vous allez choisir un fichier JSON d\'inventaire. Les équipements qu\'il contient '
+          + '(avec leurs caractéristiques complètes et leurs photos) seront AJOUTÉS à la liste actuelle.\n\n'
+          + '• Les équipements déjà présents NE seront PAS supprimés.\n'
+          + '• Aucun écrasement : les éléments importés s\'ajoutent simplement.\n\n'
+          + 'Continuer et sélectionner un fichier ?';
+        if (!confirm(message)) return;
+        fileImport.value = '';     // permet de réimporter deux fois le même fichier
+        fileImport.click();
+      });
+
+      fileImport.addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        // Pré-lecture pour annoncer le nombre exact d'équipements avant de confirmer
+        let count = null;
+        try {
+          const data  = JSON.parse(await file.text());
+          const items = Array.isArray(data) ? data
+                      : (data && Array.isArray(data.equipements) ? data.equipements : null);
+          if (!items) throw new Error('Format non reconnu');
+          count = items.length;
+        } catch (_) {
+          toast('Fichier invalide : JSON illisible ou format non reconnu.', 'danger');
+          return;
+        }
+        const confirmMsg = 'CONFIRMER L\'IMPORTATION\n\n'
+          + 'Le fichier « ' + file.name + ' » contient ' + count + ' équipement' + (count > 1 ? 's' : '') + '.\n\n'
+          + 'Ils seront ajoutés à l\'inventaire actuel (aucune suppression).\n\n'
+          + 'Confirmer l\'importation ?';
+        if (!confirm(confirmMsg)) return;
+        try {
+          const added = await importEquipements(file);
+          toast('Import réussi : ' + added + ' équipement' + (added > 1 ? 's' : '') + ' ajouté' + (added > 1 ? 's' : '') + '.', 'success');
+          router();     // rafraîchit la synthèse et les graphiques de la vue admin
+        } catch (err) {
+          toast('Échec de l\'import : ' + err.message, 'danger');
+        }
+      });
+    }
+
+    // RÉINITIALISATION — double confirmation, action destructive et irréversible
+    const btnReset = document.getElementById('adm-reset');
+    if (btnReset) btnReset.addEventListener('click', async () => {
+      const nb = Equip.all().length;
+      if (nb === 0) { toast('La liste des équipements est déjà vide.', 'info'); return; }
+      const message = '⚠️ RÉINITIALISATION DE LA LISTE DES ÉQUIPEMENTS\n\n'
+        + 'Vous êtes sur le point de SUPPRIMER DÉFINITIVEMENT la totalité des équipements '
+        + 'du parc (' + nb + ' élément' + (nb > 1 ? 's' : '') + ') ainsi que toutes leurs photos.\n\n'
+        + '• Les comptes utilisateurs NE seront PAS supprimés.\n'
+        + '• Cette action est IRRÉVERSIBLE.\n\n'
+        + 'Pensez à exporter une sauvegarde au préalable.\n\n'
+        + 'Confirmer la suppression de TOUS les équipements ?';
+      if (!confirm(message)) return;
+      // Seconde confirmation de sécurité
+      if (!confirm('Dernière confirmation\n\nValider supprimera ' + nb + ' équipement' + (nb > 1 ? 's' : '') + ' sans aucune possibilité de retour.\n\nContinuer ?')) return;
+      try {
+        const n = await resetEquipements();
+        toast('Liste réinitialisée : ' + n + ' équipement' + (n > 1 ? 's' : '') + ' supprimé' + (n > 1 ? 's' : '') + '.', 'success');
+        router();     // rafraîchit la vue admin
+      } catch (err) {
+        toast('Échec de la réinitialisation : ' + err.message, 'danger');
+      }
+    });
+
+    // Mise à jour automatique du graphique global
+    const onData = () => render(), onTheme = () => render(), onResize = () => render();
+    document.addEventListener('data:changed', onData);
+    document.addEventListener('theme:changed', onTheme);
+    window.addEventListener('resize', onResize);
+    const timer = setInterval(render, 4000);
+    cleanupCurrentView = () => {
+      document.removeEventListener('data:changed', onData);
+      document.removeEventListener('theme:changed', onTheme);
+      window.removeEventListener('resize', onResize);
+      clearInterval(timer);
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 9) ROUTEUR SPA — navigation par « hash » (#/...) avec protection    */
+  /* ------------------------------------------------------------------ */
+  let cleanupCurrentView = null;     // Fonction de nettoyage de la vue en cours
+
+  // Met à jour la barre de navigation selon l'état de connexion
+  function renderNav() {
+    const user = Auth.current();
+    const navLinks = document.getElementById('navLinks');
+    const navUser  = document.getElementById('navUser');
+
+    if (!user) {
+      navLinks.classList.add('d-none'); navLinks.classList.remove('d-flex');
+      navUser.classList.add('d-none');  navUser.classList.remove('d-flex');
+      navLinks.innerHTML = ''; navUser.innerHTML = '';
+      return;
+    }
+    // Liens accessibles à tout utilisateur connecté
+    const hash = location.hash || '#/dashboard';
+    const link = (href, label) =>
+      `<a href="${href}" class="navlink ${hash.startsWith(href) ? 'active' : ''}">${label}</a>`;
+    let links = link('#/dashboard', 'Tableau de bord') + link('#/equipements', 'Équipements');
+    if (user.role === 'admin') links += link('#/admin', 'Administration');
+
+    navLinks.innerHTML = links;
+    navLinks.classList.remove('d-none'); navLinks.classList.add('d-flex');
+
+    navUser.innerHTML = `
+      <span class="text-muted-2 d-none d-md-inline">${esc(user.username)}
+        ${user.role === 'admin' ? '<span class="badge-soft badge-type ms-1">Admin</span>' : ''}</span>
+      <button id="logoutBtn" class="btn-ghost" type="button">Déconnexion</button>`;
+    navUser.classList.remove('d-none'); navUser.classList.add('d-flex');
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      Auth.logout();
+      toast('Vous êtes déconnecté.', 'info');
+      location.hash = '#/login';
+    });
+  }
+
+  // Routeur principal : analyse le hash et affiche la bonne vue
+  function router() {
+    // Nettoyage des écouteurs de la vue précédente (graphiques, timers…)
+    if (cleanupCurrentView) { cleanupCurrentView(); cleanupCurrentView = null; }
+
+    const raw  = location.hash.replace(/^#/, '') || '/dashboard';
+    const parts = raw.split('/').filter(Boolean);          // ex. ['equipement','edit','abc']
+    const route = parts[0] || 'dashboard';
+    const user  = Auth.current();
+
+    // Pages publiques (accessibles sans connexion)
+    const publicRoutes = ['login', 'register'];
+
+    // PROTECTION DES PAGES : si non connecté et page privée → redirection connexion
+    if (!user && !publicRoutes.includes(route)) { location.hash = '#/login'; return; }
+    // Si déjà connecté et on visite login/register → redirection tableau de bord
+    if (user && publicRoutes.includes(route)) { location.hash = '#/dashboard'; return; }
+
+    let html = '', after = null;
+    switch (route) {
+      case 'login':       html = viewLogin();     after = wireLogin;     break;
+      case 'register':    html = viewRegister();  after = wireRegister;  break;
+      case 'dashboard':   html = viewDashboard(); after = wireDashboard; break;
+      case 'equipements': html = viewList();      after = wireList;      break;
+      case 'equipement':
+        if (parts[1] === 'nouveau')        { html = viewForm(null);      after = () => wireForm(null); }
+        else if (parts[1] === 'edit')      { html = viewForm(parts[2]);  after = () => wireForm(parts[2]); }
+        else                               { location.hash = '#/equipements'; return; }
+        break;
+      case 'admin':
+        // Page réservée à l'administrateur
+        if (user.role !== 'admin') { toast('Accès réservé à l\'administrateur.', 'danger'); location.hash = '#/dashboard'; return; }
+        html = viewAdmin(); after = wireAdmin;
+        break;
+      default:            location.hash = '#/dashboard'; return;
+    }
+
+    main().innerHTML = html;
+    renderNav();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (after) after();
+    // Met le focus sur le titre principal (accessibilité, lecteurs d'écran)
+    const h1 = main().querySelector('h1');
+    if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 10) THÈME CLAIR / SOMBRE                                            */
+  /* ------------------------------------------------------------------ */
+  function applyTheme(theme) {
+    document.body.setAttribute('data-theme', theme);
+    document.getElementById('themeToggle').textContent = theme === 'dark' ? '🌙' : '☀️';
+    lsSet(LS.THEME, theme);
+    // Prévient les vues (les graphiques se redessinent aux bonnes couleurs)
+    document.dispatchEvent(new Event('theme:changed'));
+  }
+  function initTheme() {
+    const saved = lsGet(LS.THEME, 'dark');
+    applyTheme(saved);
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 11) BOUTON « ASCENSEUR » — retour en haut avec sons (Web Audio API) */
+  /* ------------------------------------------------------------------ */
+  function initBackTop() {
+    const btn = document.getElementById('backTop');
+    let audioCtx = null;
+
+    // Joue une courte mélodie (départ = montant, arrivée = descendant)
+    function ding(frequencies) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        let t = audioCtx.currentTime;
+        frequencies.forEach(f => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine'; osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.2);
+          t += 0.16;
+        });
+      } catch (e) { /* audio indisponible : on ignore silencieusement */ }
+    }
+
+    // Affiche / masque le bouton selon le défilement
+    window.addEventListener('scroll', () => {
+      btn.classList.toggle('show', window.scrollY > 360);
+    });
+    // Au clic : son de « départ », puis remontée, puis son d'« arrivée »
+    btn.addEventListener('click', () => {
+      ding([523, 659, 784]);                              // Départ (montant)
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => ding([784, 659, 523]), 650);       // Arrivée (descendant)
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 11bis) VISIONNEUSE D'IMAGE — agrandissement des vignettes (512×512) */
+  /* ------------------------------------------------------------------ */
+  // Ouvre la visionneuse avec l'image cliquée affichée en grand
+  function openLightbox(src, alt) {
+    const box = document.getElementById('lightbox');
+    const img = document.getElementById('lightboxImg');
+    img.src = src;
+    img.alt = alt || 'Photo de l\'équipement';
+    box.classList.add('show');
+    document.body.style.overflow = 'hidden';                 // Empêche le défilement de l'arrière-plan
+    document.getElementById('lightboxClose').focus();        // Accessibilité : focus sur la croix
+  }
+  // Ferme la visionneuse et redonne sa taille d'origine à la vignette
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  // Branche les actions de fermeture (croix, clic sur le fond, touche Échap)
+  function initLightbox() {
+    const box = document.getElementById('lightbox');
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    // Clic sur le fond sombre (en dehors de l'image) : on ferme
+    box.addEventListener('click', e => { if (e.target === box) closeLightbox(); });
+    // Touche « Échap » : on ferme
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('show')) closeLightbox(); });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 12) INITIALISATION DE L'APPLICATION                                */
+  /* ------------------------------------------------------------------ */
+  (async function init() {
+    document.getElementById('year').textContent = new Date().getFullYear();
+    initTheme();
+    initBackTop();
+    initLightbox();
+    await seedDemoData();                  // Charge les données de démo (via Fetch)
+    window.addEventListener('hashchange', router);
+    if (!location.hash) location.hash = Auth.current() ? '#/dashboard' : '#/login';
+    router();                              // Premier rendu
+  })();
+  </script>
+
+  <!-- ═══ DATE & HEURE EN TEMPS RÉEL ═══ -->
+  <script>
+    (function () {
+      'use strict';
+
+      const dateEl  = document.getElementById('datetimeDate');
+      const clockEl = document.getElementById('datetimeClock');
+      if (!dateEl || !clockEl) return;
+
+      const LOCALE   = 'fr-FR';
+      const DATE_FMT = new Intl.DateTimeFormat(LOCALE, {
+        weekday: 'long',
+        day    : 'numeric',
+        month  : 'long',
+        year   : 'numeric'
+      });
+      const TIME_FMT = new Intl.DateTimeFormat(LOCALE, {
+        hour   : '2-digit',
+        minute : '2-digit',
+        second : '2-digit',
+        hour12 : false
+      });
+
+      function tick() {
+        const now = new Date();
+        dateEl.textContent  = DATE_FMT.format(now)
+          .replace(/^./, c => c.toUpperCase()); /* 1re lettre du jour en maj. */
+        clockEl.textContent = TIME_FMT.format(now);
+      }
+
+      tick();                        /* Affichage immédiat au chargement */
+      setInterval(tick, 1000);       /* Mise à jour chaque seconde        */
+
+    })();
+  </script>
+  <!-- ═══ DATE & HEURE EN TEMPS RÉEL ═══ -->
+
+  <!-- ═══ MÉTÉO EN TEMPS RÉEL — OpenWeatherMap ═══ -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ── Configuration ── */
+      const API_KEY  = 'a98b748d666d3943fe39fb54ad882d9e';
+      const ENDPOINT = 'https://api.openweathermap.org/data/2.5/weather';
+      const REFRESH  = 10 * 60 * 1000; // rafraîchissement toutes les 10 min
+
+      /* ── Éléments DOM ── */
+      const pill    = document.getElementById('weatherPill');
+      const iconEl  = document.getElementById('weatherIcon');
+      const tempEl  = document.getElementById('weatherTemp');
+      const cityEl  = document.getElementById('weatherCity');
+      const dotEl   = document.getElementById('weatherLiveDot');
+      if (!pill || !iconEl || !tempEl || !cityEl) return;
+
+      /* ── Correspondance code OWM → emoji ── */
+      function getEmoji(id, icon) {
+        const night = icon && icon.endsWith('n');
+        if (id < 300) return '⛈️';
+        if (id < 400) return '🌦️';
+        if (id < 511) return '🌧️';
+        if (id < 600) return '🌨️';
+        if (id < 700) return '🌫️';
+        if (id === 800) return night ? '🌙' : '☀️';
+        if (id === 801) return night ? '🌤️' : '🌤️';
+        if (id === 802) return '⛅';
+        return '☁️';
+      }
+
+      /* ── Appel API OpenWeatherMap ── */
+      async function fetchWeather(lat, lon) {
+        const url = `${ENDPOINT}?lat=${lat}&lon=${lon}&units=metric&lang=fr&appid=${API_KEY}`;
+        const r   = await fetch(url);
+        if (!r.ok) throw new Error(`OWM: HTTP ${r.status}`);
+        return r.json();
+      }
+
+      /* ── Mise à jour de l'interface ── */
+      function render(data) {
+        const { weather: [w], main: m, name } = data;
+        const temp  = Math.round(m.temp);
+        const feel  = Math.round(m.feels_like);
+        const desc  = w.description;
+
+        iconEl.textContent = getEmoji(w.id, w.icon);
+        tempEl.textContent = `${temp}°C`;
+        cityEl.textContent = name;
+
+        pill.classList.remove('weather-loading', 'weather-error');
+
+        const title = `${desc.charAt(0).toUpperCase() + desc.slice(1)} · `
+                    + `Ressenti ${feel}°C · Humidité ${m.humidity}%`;
+        pill.title = title;
+        pill.setAttribute('aria-label', `Météo à ${name} : ${title}`);
+      }
+
+      /* ── Affichage d'une indisponibilité (silencieux côté console) ── */
+      function showError(msg) {
+        iconEl.textContent = '⚠️';
+        tempEl.textContent = '--°';
+        cityEl.textContent = 'N/D';
+        pill.classList.remove('weather-loading');
+        pill.classList.add('weather-error');
+        pill.title = msg;
+        pill.setAttribute('aria-label', `Météo indisponible : ${msg}`);
+      }
+
+      /* ── Fallback géolocalisation par IP ──
+           Utilisé si le navigateur refuse l'accès à la position
+           ou si Geolocation n'est pas supporté (fichier local…)   */
+      async function geoByIP() {
+        const r = await fetch('https://ipapi.co/json/');
+        if (!r.ok) throw new Error(`ipapi.co: HTTP ${r.status}`);
+        const { latitude: lat, longitude: lon } = await r.json();
+        if (!lat || !lon) throw new Error('Coordonnées IP vides');
+        return { latitude: lat, longitude: lon };
+      }
+
+      /* ── Chargement principal ── */
+      async function load() {
+        pill.classList.add('weather-loading');
+
+        /* Sur origine NON sécurisée (file://, http://) la Geolocation du navigateur
+           est indisponible/dépréciée et émet un avertissement : on passe alors
+           directement par la géolocalisation IP (aucun bruit dans la console). */
+        const secure = window.isSecureContext === true;
+
+        if (!secure || !navigator.geolocation) {
+          try {
+            const { latitude, longitude } = await geoByIP();
+            render(await fetchWeather(latitude, longitude));
+          } catch (e) {
+            showError('Géolocalisation non disponible.');
+          }
+          return;
+        }
+
+        /* Origine sécurisée (https) → tentative avec la Geolocation du navigateur */
+        navigator.geolocation.getCurrentPosition(
+
+          /* Succès : position précise */
+          async ({ coords: { latitude, longitude } }) => {
+            try {
+              render(await fetchWeather(latitude, longitude));
+            } catch (e) {
+              showError(`Erreur API météo : ${e.message}`);
+            }
+          },
+
+          /* Échec (refus, timeout…) → fallback IP silencieux */
+          async (geoErr) => {
+            try {
+              const { latitude, longitude } = await geoByIP();
+              render(await fetchWeather(latitude, longitude));
+            } catch (e) {
+              const reasons = {
+                1: 'Accès à la position refusé.',
+                2: 'Position introuvable.',
+                3: 'Délai de géolocalisation dépassé.',
+              };
+              showError(reasons[geoErr.code] || 'Erreur de localisation.');
+            }
+          },
+
+          /* Options */
+          { timeout: 8000, maximumAge: 300000, enableHighAccuracy: false }
+        );
+      }
+
+      /* ── Lancement + rafraîchissement automatique ── */
+      load();
+      setInterval(load, REFRESH);
+
+    })();
+  </script>
+  <!-- ═══ MÉTÉO EN TEMPS RÉEL — OpenWeatherMap ═══ -->
+
+</body>
+</html>
